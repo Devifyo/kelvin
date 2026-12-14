@@ -127,7 +127,7 @@ class PageHeader extends Model
                 'kicker'        => 'Our Clients',
                 'title_regular' => 'Trusted By',
                 'title_em'      => 'Industry Leaders',
-                'subtitle'      => 'Over the course of more than 100 engagements, I have partnered with leading hardware, technology, and enterprise organizations to deliver lasting Agile transformation.',
+                'subtitle'      => 'Over the course of more than 200 engagements, I have partnered with leading hardware, technology, and enterprise organizations to deliver lasting Agile transformation.',
             ],
         ],
     ];
