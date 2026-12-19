@@ -48,7 +48,7 @@
             $_twitterHandle ? 'https://x.com/' . $_twitterHandle : '',
         ], $_extraSameAs)), fn ($u) => $u !== '' && preg_match('#^https?://#i', $u))));
 
-        $_suffix  = $_titleSuffix ? ' ' . ltrim($_titleSuffix) : '';
+        $_suffix  = !View::hasSection('full_title') && $_titleSuffix ? ' ' . ltrim($_titleSuffix) : '';
         $_pageUrl = url()->current();
     @endphp
 

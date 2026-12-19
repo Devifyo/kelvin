@@ -22,7 +22,14 @@ class PageController extends Controller
 
     public function home1()
     {
-        return view('landing-pages.home1', $this->homepageData());
+        $copy = config('home1');
+        $clients = collect($copy['clients'])->map(fn ($client) => (object) $client);
+
+        return view('landing-pages.home1', [
+            'welcomeContent' => (object) $copy,
+            'featuredClients' => $clients,
+            'clientLabel' => $copy['trusted_count_label'],
+        ]);
     }
 
     private function homepageData(): array
