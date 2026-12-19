@@ -36,14 +36,14 @@ function mount(model) {
         scene.add(lamp);
         return lamp;
     }
-    const key=light(0xffefd9,3.4,-3,9,4);
+    const key=light(0xffefd9,3.1,-5,7,2);
     key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
     Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:22});
     key.shadow.normalBias=.012;
     key.shadow.bias=-.0003;
-    light(0x91caff,4, 1,4,-4);
-    light(0xffbd72,.68, 4,-2,1);
+    light(0xa4ccff,2.1, 1,4,-4);
+    light(0xffbd72,.48, 4,-2,1);
     const body = new T.Group();
     scene.add(body);
     const metal = (color,roughness=.28,metalness=.88) => new T.MeshStandardMaterial({color,roughness,metalness});
@@ -113,7 +113,7 @@ function mount(model) {
     drum(foot,steel,.97,.035,.012);
     drum(foot,black,.86,.04,.042);
     bolts(foot,.92,.038,12,.045);
-    drum(flange,black,.32,.065,-.032);
+    drum(flange,black,.32,.08,-.025);
     drum(flange,steel,.36,.08,-.103);
     drum(flange,navy,.32,.1,-.19);
     const tool=group(flange,0,-.318);
@@ -130,11 +130,13 @@ function mount(model) {
         }
         box(tool,led,.105,.026,.02,0,.023,side*.25);
     }
+    const halfPart=.32, padOffset=.078, padThickness=.04, gripY=-.56;
+    const clampedX=halfPart+padOffset+padThickness/2;
     const fingers=[-1,1].map(side=>{
         const jaw=group(tool);
-        box(jaw,black,.232,.16,.42,0,-.24,0);
+        box(jaw,black,.19,.16,.42,0,-.24,0);
         box(jaw,steel,.126,.48,.28,0,-.49,0,.012);
-        box(jaw,black,.04,.32,.29,-side*.078,-.56,0,.006);
+        box(jaw,black,padThickness,.32,.29,-side*padOffset,gripY,0,.006);
         for(const y of [-.41,-.62]) box(jaw,black,.05,.05,.285,0,y,0);
         return jaw;
     });
@@ -154,32 +156,55 @@ function mount(model) {
         drum(hole,steel,.066,.008,0);
         drum(hole,black,.046,.012,0);
     }
+    const nestShadows=[];
     for(const angle of stations){
         const [x,z]=position(angle);
         const pad=group(body,x,floor,z);
         drum(pad,black,.66,.18,0);
         drum(pad,steel,.64,.05,.105);
-        drum(pad,navy,.61,.04,.15);
+        drum(pad,metal(0x37414e,.58,.44),.61,.04,.15);
+        nestShadows.push(contact(x,z,.5,floor+.172));
         bolts(pad,.537,.17,8,.029);
         add(pad,new T.TorusGeometry(.59,.011,8,64),gold,0,.171,0).rotation.x=Math.PI/2;
     }
     const block=group(body);
-    box(block,gold,.64,.64,.64,0,0,0,.032);
+    // Housing with parallel grip faces and machined ports clear of both pads.
+    const bronze=metal(0xbf843b,.39,.78);
+    box(block,bronze,2*halfPart,2*halfPart,.54,0,0,0,.035);
+    for(const side of [-1,1]){
+        const end=group(block,0,0,side*.27);
+        if(side<0) end.rotation.y=Math.PI;
+        box(end,black,.59,.59,.024,0,0,0);
+        box(end,steel,.58,.58,.04,0,0,.025);
+        const port=group(end,0,0,.045);
+        port.rotation.x=Math.PI/2;
+        drum(port,navy,.223,.034,.017);
+        drum(port,steel,.188,.036,.037);
+        drum(port,black,.158,.023,.049);
+        drum(port,bronze,.113,.012,.056);
+        drum(port,black,.09,.01,.059);
+        for(const x of [-.23,.23]) for(const y of [-.23,.23]){
+            const screw=group(port,x,.005,y);
+            drum(screw,navy,.033,.016,0);
+            drum(screw,black,.018,.018,0);
+        }
+    }
     drum(block,black,.195,.012,.322);
     drum(block,steel,.156,.013,.326);
     drum(block,black,.129,.016,.327);
     bolts(block,.25,.32,4,.024);
     // Soft occlusion at the three fixed mounting surfaces.
-    function contact(x,z,r){
+    function contact(x,z,r,y=floor-.084){
         const shadow=new T.ShaderMaterial({
-            transparent:true,depthWrite:false,
+            transparent:true,depthWrite:false,uniforms:{strength:{value:1}},
             vertexShader:`varying vec2 v;
                 void main(){v=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-            fragmentShader:`varying vec2 v;
-                void main(){gl_FragColor=vec4(.003,.007,.012,.88*(1.-smoothstep(.32,.5,length(v))));}`
+            fragmentShader:`uniform float strength; varying vec2 v;
+                void main(){gl_FragColor=vec4(.003,.007,.012,.88*strength*(1.-smoothstep(.32,.5,length(v))));}`
         });
-        const disk=add(body,new T.PlaneGeometry(2.9*r,2.9*r),shadow,x,floor-.084,z);
+        const disk=add(body,new T.PlaneGeometry(2.9*r,2.9*r),shadow,x,y,z);
         disk.rotation.x=-Math.PI/2;
+        return shadow.uniforms.strength;
     }
     contact(baseX,0,1.05);
     for(const angle of stations) contact(...position(angle),.66);
@@ -198,16 +223,21 @@ function mount(model) {
     }
     batch(deck);
     batch(tool);
+    batch(block);
     body.traverse(obj=>{
         if(obj.isMesh && !obj.material.transparent) obj.castShadow=obj.receiveShadow=true;
     });
     const view=stage.querySelector('.viewport');
     const play=stage.querySelector('.run-arm');
     let pitch=.275,yaw=.55,drag,visible=false,frame=0,last=0,progress=0,from=1,running=false;
-    const restingY=floor+.49;
+    const restingY=floor+.17+halfPart;
+    // The wrist extends horizontally AND vertically. Only the vertical
+    // offsets contribute to the height needed to center the pads on the part.
+    const pickup=-(flange.position.y+tool.position.y+gripY);
+    const grasp=.24, release=.77;
     const status=stage.querySelector('.arm-status');
     let attempt=0;
-    const stopAt=.088; // Stop with the jaws just above the workpiece.
+    const stopAt=.12; // Stop with the jaws just above the workpiece.
     function label(message, action){
         status.textContent=message;
         status.classList.toggle('idle',message==='Drag to rotate');
@@ -219,9 +249,12 @@ function mount(model) {
         const source=stations[from], destination=stations[1-from];
         const travel=ease(.36,.65);
         const angle=T.MathUtils.lerp(source,destination,travel);
-        const closed=ease(.16,.24)-ease(.77,.85);
-        const lowered=ease(0,.16)-ease(.24,.39)+ease(.62,.77)-ease(.85,1);
-        const pickup=2*extension+.318+.56;
+        const closed=ease(.20,grasp)-ease(release,.85);
+        // Hold the approach while the gripper opens, then descend between the jaws.
+        const lowered=.68*ease(0,stopAt)+.32*ease(.16,.20)-ease(grasp,.39)
+            +ease(.62,release)-ease(.85,1);
+        nestShadows[from].value=1-ease(grasp,.31);
+        nestShadows[1-from].value=ease(.70,release);
         const height=T.MathUtils.lerp(1.56,restingY+pickup,lowered);
         const distance=radius-extension;
         // Solve the two-link triangle and counter-rotate the wrist to keep the jaws vertical.
@@ -233,16 +266,28 @@ function mount(model) {
         forearm.rotation.z=elbow;
         wrist.rotation.z=-lift-elbow;
         flange.rotation.y=roll.rotation.y=-angle;
-        fingers.forEach((jaw,i)=>jaw.position.x=(i?1:-1)*(.37+.17*(attempt ? ease(stopAt,.104) : 0)-.121*closed));
-        const [x,z]=position(angle);
-        block.position.set(x,t>=.24&&t<=.77?height-pickup:restingY,z);
+        const opening=.37+.17*(attempt ? ease(stopAt,.16) : 0);
+        const jawX=T.MathUtils.lerp(opening,clampedX,closed);
+        fingers.forEach((jaw,i)=>jaw.position.x=i?jawX:-jawX);
+
+        // Parent the part to the jaws during transport, or to its stationary
+        // fixture before pickup and after release. No independent flight path.
+        const held=t>=grasp && t<release;
+        const parent=held ? tool : body;
+        if(block.parent!==parent) parent.add(block);
+        if(held){
+            block.position.set(0,gripY,0);
+        }else{
+            const [x,z]=position(t<grasp ? source : destination);
+            block.position.set(x,restingY,z);
+        }
     }
     function render(time) {
         frame=0;
         const dt=Math.min(.1,(time-last)/1000);
         last=time;
         if(running){
-            progress+=dt/5;
+            progress+=dt/6;
             if(!attempt && progress>=stopAt){
                 progress=stopAt;
                 running=false;
