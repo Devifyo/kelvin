@@ -7,7 +7,7 @@
 @endif
 
 @push('styles')
-    <link rel="preload" as="image" href="/img/frontend/gripper.jpg">
+    <link rel="preload" as="image" href="/img/frontend/prototype-lab.webp">
     <link rel="stylesheet" href="/css/frontend/landing.css">
     <link rel="stylesheet" href="/css/frontend/home1.css">
 @endpush
@@ -24,14 +24,11 @@
     @endphp
     <section id="hero" class="cinema" aria-label="Agile hardware consulting">
         <figure class="prototype">
-            {{-- KJ Brix, Pexels photo 16544054. https://www.pexels.com/license/ --}}
             <div class="gripper">
-                <img src="/img/frontend/gripper.jpg" fetchpriority="high" width="1600" height="1200"
-                     alt="Close-up of the open jaws on an industrial robot arm">
-                <svg viewBox="0 0 720 540" fill="none" aria-hidden="true">
-                    <path class="leader" pathLength="1" d="M368 427V465L344 489H195"/>
-                    <circle cx="368" cy="427" r="9" fill="#091827" stroke="currentColor"/>
-                    <circle cx="368" cy="427" r="4" fill="currentColor"/>
+                <img src="/img/frontend/prototype-lab.webp" fetchpriority="high" width="2752" height="1536"
+                     alt="Illustration of a robotic gripper holding a machined gear in a prototype lab">
+                <svg viewBox="0 0 2752 1536" fill="none" aria-hidden="true">
+                    <path class="focus-mark" d="M1610 780h-44v44m335-44h44v44m0 257v44h-44m-291 0h-44v-44"/>
                 </svg>
             </div>
             <figcaption>
