@@ -7,6 +7,7 @@
 @endif
 
 @push('styles')
+    <link rel="preload" as="image" href="/img/frontend/orbit.webp">
     <link rel="stylesheet" href="/css/frontend/landing.css">
     <link rel="stylesheet" href="/css/frontend/home1.css">
 @endpush
@@ -20,35 +21,76 @@
             ? Storage::url($welcomeContent->principal_portrait_image)
             : '/img/frontend/Dr.%20Kevin%20Thompson.webp';
         $contact = $welcomeContent->hero_cta_secondary_link ?? route('contact');
+        $examples = [
+            [
+                'name' => 'Space systems',
+                'image' => '/img/frontend/orbit.webp',
+                'alt' => 'A satellite above the sunlit horizon of Earth',
+                'title' => 'Agile for',
+                'emphasis' => 'hardware.',
+                'summary' => $intro && $intro !== $original ? $intro : 'Dr. Kevin Thompson helps engineering teams reduce risk and ship complex hardware faster through Agile consulting and training.',
+            ],
+            [
+                'name' => 'Propulsion',
+                'image' => '/img/frontend/propulsion.webp',
+                'alt' => 'Close-up of a turbofan engine',
+                'title' => 'Integrate',
+                'emphasis' => 'earlier.',
+                'summary' => 'A small mismatch between parts can delay an entire build. Test critical interfaces while there’s still time to change the design.',
+            ],
+            [
+                'name' => 'Robotics',
+                'image' => '/img/frontend/robotics.webp',
+                'alt' => 'An industrial robot holding a small metal part',
+                'title' => 'Prototype',
+                'emphasis' => 'with purpose.',
+                'summary' => 'Can the gripper hold the part? Give each prototype a question to answer before the team commits to a full build.',
+            ],
+        ];
     @endphp
-    <section class="introduction" id="hero">
-        <svg class="contours" viewBox="0 0 1400 620" preserveAspectRatio="none" fill="none" aria-hidden="true">
-            @for($i = 0; $i < 36; $i++)
-                <path d="M 0 {{ 515 + $i * 4 }} C 440 {{ 770 - $i * 4 }}, 575 {{ 60 + $i * 13 }}, 930 {{ 290 + $i * 6 }} S 1310 {{ 420 - $i * 10 }}, 1460 {{ 248 - $i * 6 }}"/>
-            @endfor
-        </svg>
+    <section id="hero" class="cinema" aria-label="Agile hardware consulting">
+        <div class="backdrop">
+            @foreach($examples as $example)
+                <img src="{{ $example['image'] }}" alt="{{ $example['alt'] }}"
+                     fetchpriority="{{ $loop->first ? 'high' : 'low' }}"
+                     aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
+            @endforeach
+        </div>
         <div class="intro-copy">
-            <div class="eyebrow">{{ $welcomeContent->hero_kicker ?? 'Agile Hardware Consulting' }}</div>
-            <h1>{{ $welcomeContent->hero_h1_em ?? 'Reduce risk.' }} <em>{{ $welcomeContent->hero_h1_strong ?? 'Ship faster.' }}</em></h1>
-            <p>{{ $intro && $intro !== $original ? $intro : 'I’m Dr. Kevin Thompson. I help engineering teams find design risks early and bring complex hardware products to market faster.' }}</p>
+            <div class="eyebrow">Consulting &amp; training</div>
+            <div aria-live="polite" aria-atomic="true">
+                @foreach($examples as $example)
+                    <div class="story" id="story-{{ $loop->index }}" @if(!$loop->first) hidden @endif>
+                        <h1>{{ $example['title'] }} <em>{{ $example['emphasis'] }}</em></h1>
+                        <p>{{ $example['summary'] }}</p>
+                    </div>
+                @endforeach
+            </div>
             <div class="actions">
                 <a class="action" href="{{ $contact }}">Talk to Kevin
                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                 </a>
-                <a class="outline-link" href="#services">Explore services</a>
+                <a class="outline-link" href="#services">Explore services <span aria-hidden="true">↓</span></a>
             </div>
         </div>
-        @if($portrait)
-            <a class="portrait" id="principal" href="{{ route('about') }}" aria-label="About Dr. Kevin Thompson">
-                <img src="{{ $portraitSrc }}" fetchpriority="high" width="667" height="1000" alt="Dr. Kevin Thompson">
-                <span class="portrait-caption">
-                    <span>{{ $welcomeContent->principal_h2_name ?? 'Dr. Kevin' }} {{ $welcomeContent->principal_h2_em ?? 'Thompson' }}
-                        <small>Ph.D. in Physics · Princeton University</small>
-                    </span>
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
-                </span>
-            </a>
-        @endif
+        <div class="filmstrip" hidden>
+            <div class="frame-controls">
+                @foreach(['Previous','Next'] as $label)
+                    <button type="button" aria-label="{{ $label }} example">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+                    </button>
+                @endforeach
+                <span class="position" aria-hidden="true"><b>01</b><i></i>03</span>
+            </div>
+            <div class="frames" role="group" aria-label="Engineering examples">
+                @foreach($examples as $example)
+                    <button type="button" aria-controls="story-{{ $loop->index }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                        <img src="{{ $example['image'] }}" alt="" width="70" height="46" fetchpriority="low">
+                        <span>{{ $example['name'] }}</span>
+                    </button>
+                @endforeach
+            </div>
+        </div>
     </section>
 
     @include('landing-pages.partials.trusted-by')
@@ -57,7 +99,7 @@
         <div class="chapter-intro">
             <div class="kicker">{{ $welcomeContent->offer_kicker ?? 'What We Offer' }}</div>
             <h2>{{ $welcomeContent->offer_title ?? 'Consulting &' }} <em>{{ $welcomeContent->offer_title_em ?? 'Training Services' }}</em></h2>
-            <p>Start with an assessment of your delivery process, work with me on a specific project, or bring a hands-on class to your team.</p>
+            <p>Start with an assessment of your delivery process, work with Kevin on a specific project, or bring a hands-on class to your team.</p>
             <a class="text-link" href="{{ $welcomeContent->hero_cta_primary_link ?? route('services.training') }}">View all services <span aria-hidden="true">↗</span></a>
         </div>
         <div class="service-list">
@@ -82,7 +124,7 @@
         </div>
     </section>
 
-    <section class="chapter demonstration" aria-labelledby="demo-heading">
+    <section id="example" class="chapter demonstration" aria-labelledby="demo-heading">
         <div class="demo-text">
             <div class="kicker">Agile in practice</div>
             <h2 id="demo-heading">What would you <em>test first?</em></h2>
@@ -93,16 +135,66 @@
         @include('landing-pages.partials.compressor')
     </section>
 
+    <section id="principal" class="chapter principal">
+        @if($portrait)
+            <img src="{{ $portraitSrc }}" width="667" height="1000" alt="Dr. Kevin Thompson" loading="lazy">
+        @endif
+        <div>
+            <div class="kicker">{{ $welcomeContent->principal_kicker ?? 'Our Principal' }}</div>
+            <h2>{{ $welcomeContent->principal_h2_name ?? 'Dr. Kevin' }} <em>{{ $welcomeContent->principal_h2_em ?? 'Thompson' }}</em></h2>
+            <p>{{ $welcomeContent->principal_p2 ?? 'Dr. Thompson has worked with engineering teams developing laboratory equipment, telecommunications products and jet engines.' }}</p>
+            <a class="text-link" href="{{ route('about') }}">More about Kevin ↗</a>
+        </div>
+    </section>
+
     @include('landing-pages.partials.faq')
 
     <section class="invitation chapter">
-        <h2>What’s slowing your team down?</h2>
+        <img class="invitation-photo" src="/img/frontend/electronics.webp" alt="" loading="lazy">
+        <h2>What’s slowing <em>your team down?</em></h2>
         <a class="action" href="{{ $contact }}">Talk to Kevin <span aria-hidden="true">↗</span></a>
     </section>
 @endsection
 
 @push('scripts')
 <script type="module">
+    const strip = document.querySelector('.filmstrip');
+    const frames = [...strip.querySelectorAll('.frames button')];
+    const images = document.querySelectorAll('.backdrop img');
+    const arrows = strip.querySelectorAll('.frame-controls button');
+    let selected = 0;
+
+    function selectFrame(index) {
+        selected = (index + frames.length) % frames.length;
+        frames.forEach((button, i) => {
+            button.setAttribute('aria-pressed', i === selected);
+            images[i].setAttribute('aria-hidden', i !== selected);
+            document.getElementById(button.getAttribute('aria-controls')).hidden = i !== selected;
+        });
+        strip.querySelector('b').textContent = String(selected + 1).padStart(2, '0');
+    }
+    frames.forEach((button, i) => button.addEventListener('click', () => selectFrame(i)));
+    arrows[0].addEventListener('click', () => selectFrame(selected - 1));
+    arrows[1].addEventListener('click', () => selectFrame(selected + 1));
+    strip.hidden = false;
+
+    const cinema = document.querySelector('.cinema');
+    let start;
+    cinema.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    cinema.addEventListener('touchend', event => {
+        if (!start) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - start.clientX;
+        const dy = end.clientY - start.clientY;
+        if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.8)) {
+            selectFrame(selected + (dx < 0 ? 1 : -1));
+        }
+        start = null;
+    }, { passive: true });
+    cinema.addEventListener('touchcancel', () => { start = null; });
+
     const model = document.querySelector('.engine');
     const loadModel = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
