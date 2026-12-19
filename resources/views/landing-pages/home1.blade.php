@@ -7,7 +7,7 @@
 @endif
 
 @push('styles')
-    <link rel="preload" as="image" href="/img/frontend/vision.webp">
+    <link rel="preload" as="image" href="/img/frontend/gripper.jpg">
     <link rel="stylesheet" href="/css/frontend/landing.css">
     <link rel="stylesheet" href="/css/frontend/home1.css">
 @endpush
@@ -23,20 +23,22 @@
         $contact = $welcomeContent->hero_cta_secondary_link ?? route('contact');
     @endphp
     <section id="hero" class="cinema" aria-label="Agile hardware consulting">
-        <div class="vision">
-            <div class="viewport">
-                <img src="/img/frontend/vision.webp" alt="Industrial robotic arm with a parallel gripper and two docking stations">
+        <figure class="prototype">
+            {{-- KJ Brix, Pexels photo 16544054. https://www.pexels.com/license/ --}}
+            <div class="gripper">
+                <img src="/img/frontend/gripper.jpg" fetchpriority="high" width="1600" height="1200"
+                     alt="Close-up of the open jaws on an industrial robot arm">
+                <svg viewBox="0 0 720 540" fill="none" aria-hidden="true">
+                    <path class="leader" pathLength="1" d="M368 427V465L344 489H195"/>
+                    <circle cx="368" cy="427" r="9" fill="#091827" stroke="currentColor"/>
+                    <circle cx="368" cy="427" r="4" fill="currentColor"/>
+                </svg>
             </div>
-            <div class="demo-caption">
-                <div>
-                    <span class="demo-label">Prototype testing</span>
-                    <p class="arm-status">Can the gripper clear the widest part?</p>
-                </div>
-                <button class="run-arm" type="button" aria-label="Play prototype demonstration" hidden>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="paused" d="M8 5v14l11-7z"/><path class="playing" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-                </button>
-            </div>
-        </div>
+            <figcaption>
+                <span>Prototype testing</span>
+                Can the gripper clear the widest part?
+            </figcaption>
+        </figure>
         <div class="intro-copy">
             <div class="eyebrow">{{ $welcomeContent->hero_kicker ?? 'Agile hardware consulting' }}</div>
             <h1>{{ $welcomeContent->hero_h1_em ?? 'Reduce risk.' }} <strong>{{ $welcomeContent->hero_h1_strong ?? 'Ship faster.' }}</strong></h1>
@@ -182,7 +184,3 @@
         <a class="action" href="{{ $contact }}">Talk to Kevin <svg class="diagonal" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </section>
 @endsection
-
-@push('scripts')
-    <script type="module" src="/js/vision.js"></script>
-@endpush
