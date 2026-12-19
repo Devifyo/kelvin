@@ -7,7 +7,7 @@
 @endif
 
 @push('styles')
-    <link rel="preload" as="image" href="/img/frontend/orbit.webp">
+    <link rel="preload" as="image" href="/img/frontend/vision.webp">
     <link rel="stylesheet" href="/css/frontend/landing.css">
     <link rel="stylesheet" href="/css/frontend/home1.css">
 @endpush
@@ -21,51 +21,27 @@
             ? Storage::url($welcomeContent->principal_portrait_image)
             : '/img/frontend/Dr.%20Kevin%20Thompson.webp';
         $contact = $welcomeContent->hero_cta_secondary_link ?? route('contact');
-        $examples = [
-            [
-                'name' => 'Space systems',
-                'image' => '/img/frontend/orbit.webp',
-                'alt' => 'A satellite above the sunlit horizon of Earth',
-                'title' => 'Agile for',
-                'emphasis' => 'hardware.',
-                'summary' => $intro && $intro !== $original ? $intro : 'Dr. Kevin Thompson helps engineering teams reduce risk and ship complex hardware faster through Agile consulting and training.',
-            ],
-            [
-                'name' => 'Propulsion',
-                'image' => '/img/frontend/propulsion.webp',
-                'alt' => 'Close-up of a turbofan engine',
-                'title' => 'Integrate',
-                'emphasis' => 'earlier.',
-                'summary' => 'A small mismatch between parts can delay an entire build. Test critical interfaces while there’s still time to change the design.',
-            ],
-            [
-                'name' => 'Robotics',
-                'image' => '/img/frontend/robotics.webp',
-                'alt' => 'An industrial robot holding a small metal part',
-                'title' => 'Prototype',
-                'emphasis' => 'with purpose.',
-                'summary' => 'Can the gripper hold the part? Give each prototype a question to answer before the team commits to a full build.',
-            ],
-        ];
     @endphp
     <section id="hero" class="cinema" aria-label="Agile hardware consulting">
-        <div class="backdrop">
-            @foreach($examples as $example)
-                <img src="{{ $example['image'] }}" alt="{{ $example['alt'] }}"
-                     fetchpriority="{{ $loop->first ? 'high' : 'low' }}"
-                     aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
-            @endforeach
+        <div class="vision">
+            <div class="viewport">
+                <img src="/img/frontend/vision.webp" alt="Exploded machine vision camera showing the lens, mount, sensor and housing">
+            </div>
+            <div class="view-tools">
+                <span>Drag to rotate</span>
+                <div role="group" aria-label="Camera assembly">
+                    <button data-spread="0" aria-pressed="false">Assembled</button>
+                    <button data-spread="1" aria-pressed="true">Exploded</button>
+                </div>
+                <button class="reset-view" aria-label="Reset camera angle" title="Reset angle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+                </button>
+            </div>
         </div>
         <div class="intro-copy">
-            <div class="eyebrow">Consulting &amp; training</div>
-            <div aria-live="polite" aria-atomic="true">
-                @foreach($examples as $example)
-                    <div class="story" id="story-{{ $loop->index }}" @if(!$loop->first) hidden @endif>
-                        <h1>{{ $example['title'] }} <em>{{ $example['emphasis'] }}</em></h1>
-                        <p>{{ $example['summary'] }}</p>
-                    </div>
-                @endforeach
-            </div>
+            <div class="eyebrow">Engineering consulting &amp; training</div>
+            <h1>Agile for <strong>Hardware.</strong></h1>
+            <p>{{ $intro && $intro !== $original ? $intro : 'Dr. Kevin Thompson helps engineering teams reduce risk, test ideas earlier, and bring complex hardware to market faster.' }}</p>
             <div class="actions">
                 <a class="action" href="{{ $contact }}">Talk to Kevin
                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
@@ -73,27 +49,9 @@
                 <a class="outline-link" href="#services">Explore services <span aria-hidden="true">↓</span></a>
             </div>
         </div>
-        <div class="filmstrip" hidden>
-            <div class="frame-controls">
-                @foreach(['Previous','Next'] as $label)
-                    <button type="button" aria-label="{{ $label }} example">
-                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-                    </button>
-                @endforeach
-                <span class="position" aria-hidden="true"><b>01</b><i></i>03</span>
-            </div>
-            <div class="frames" role="group" aria-label="Engineering examples">
-                @foreach($examples as $example)
-                    <button type="button" aria-controls="story-{{ $loop->index }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
-                        <img src="{{ $example['image'] }}" alt="" width="70" height="46" fetchpriority="low">
-                        <span>{{ $example['name'] }}</span>
-                    </button>
-                @endforeach
-            </div>
-        </div>
     </section>
 
-    @include('landing-pages.partials.trusted-by')
+    @include('landing-pages.partials.trusted-by', ['featuredClients' => $featuredClients->take(6)])
 
     <section id="services" class="chapter">
         <div class="chapter-intro">
@@ -124,17 +82,6 @@
         </div>
     </section>
 
-    <section id="example" class="chapter demonstration" aria-labelledby="demo-heading">
-        <div class="demo-text">
-            <div class="kicker">Agile in practice</div>
-            <h2 id="demo-heading">What would you <em>test first?</em></h2>
-            <p>Take this three-stage compressor. How much clearance do the rotating blades need inside the casing? That’s a question a team can investigate before it builds the whole machine.</p>
-            <p class="model-directions" hidden>Choose <strong>Cutaway</strong> to see how the blades fit. Then select <strong>Explode</strong> to separate the stages.</p>
-            <a class="text-link" href="{{ route('papers') }}">Explore the resource library ↗</a>
-        </div>
-        @include('landing-pages.partials.compressor')
-    </section>
-
     <section id="principal" class="chapter principal">
         @if($portrait)
             <img src="{{ $portraitSrc }}" width="667" height="1000" alt="Dr. Kevin Thompson" loading="lazy">
@@ -157,57 +104,5 @@
 @endsection
 
 @push('scripts')
-<script type="module">
-    const strip = document.querySelector('.filmstrip');
-    const frames = [...strip.querySelectorAll('.frames button')];
-    const images = document.querySelectorAll('.backdrop img');
-    const arrows = strip.querySelectorAll('.frame-controls button');
-    let selected = 0;
-
-    function selectFrame(index) {
-        selected = (index + frames.length) % frames.length;
-        frames.forEach((button, i) => {
-            button.setAttribute('aria-pressed', i === selected);
-            images[i].setAttribute('aria-hidden', i !== selected);
-            document.getElementById(button.getAttribute('aria-controls')).hidden = i !== selected;
-        });
-        strip.querySelector('b').textContent = String(selected + 1).padStart(2, '0');
-    }
-    frames.forEach((button, i) => button.addEventListener('click', () => selectFrame(i)));
-    arrows[0].addEventListener('click', () => selectFrame(selected - 1));
-    arrows[1].addEventListener('click', () => selectFrame(selected + 1));
-    strip.hidden = false;
-
-    const cinema = document.querySelector('.cinema');
-    let start;
-    cinema.addEventListener('touchstart', event => {
-        start = event.touches.length === 1 ? event.touches[0] : null;
-    }, { passive: true });
-    cinema.addEventListener('touchend', event => {
-        if (!start) return;
-        const end = event.changedTouches[0];
-        const dx = end.clientX - start.clientX;
-        const dy = end.clientY - start.clientY;
-        if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.8)) {
-            selectFrame(selected + (dx < 0 ? 1 : -1));
-        }
-        start = null;
-    }, { passive: true });
-    cinema.addEventListener('touchcancel', () => { start = null; });
-
-    const model = document.querySelector('.engine');
-    const loadModel = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        loadModel.disconnect();
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
-        import('/js/engine.js').catch(() => {
-            // The static model is already visible when WebGL is unavailable.
-        });
-    }, { rootMargin: '400px' });
-    loadModel.observe(model);
-    const controls = model.querySelector('.engine-controls');
-    new MutationObserver(() => {
-        document.querySelector('.model-directions').hidden = controls.hidden;
-    }).observe(controls, { attributes: true, attributeFilter: ['hidden'] });
-</script>
+    <script type="module" src="/js/vision.js"></script>
 @endpush

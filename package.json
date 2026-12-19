@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "build:engine": "esbuild resources/js/engine.js --bundle --minify --format=esm --outfile=public/js/engine.js"
+        "build:engine": "esbuild resources/js/engine.js --bundle --minify --format=esm --outfile=public/js/engine.js",
+        "build:vision": "esbuild resources/js/vision.js --bundle --minify --format=esm --outfile=public/js/vision.js"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
