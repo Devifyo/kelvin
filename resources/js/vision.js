@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const stage = document.querySelector('.vision');
 const canvas = document.createElement('canvas');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const context = canvas.getContext('webgl2', {alpha:true, antialias:true});
 // UR5e visual meshes from MuJoCo Menagerie. See public/models/ur5e-LICENSE.txt.
 if (context) {
@@ -229,20 +230,22 @@ function mount(model) {
     });
     const view=stage.querySelector('.viewport');
     const play=stage.querySelector('.run-arm');
-    let pitch=.275,yaw=.55,drag,visible=false,frame=0,last=0,progress=0,from=1,running=false;
+    const pitch=.275, yaw=.55, from=1;
+    let visible=false,frame=0,last=0,elapsed=0;
+    let running=!reducedMotion.matches && !navigator.connection?.saveData;
+    let renderedPose=null;
     const restingY=floor+.17+halfPart;
     // The wrist extends horizontally AND vertically. Only the vertical
     // offsets contribute to the height needed to center the pads on the part.
     const pickup=-(flange.position.y+tool.position.y+gripY);
     const grasp=.24, release=.77;
     const status=stage.querySelector('.arm-status');
-    let attempt=0;
-    const stopAt=.12; // Stop with the jaws just above the workpiece.
-    function label(message, action){
-        status.textContent=message;
-        status.classList.toggle('idle',message==='Drag to rotate');
-        play.textContent=action;
-        play.classList.toggle('playing',running);
+    const stopAt=.12;
+    const duration=12;
+    function updateControl(){
+        play.hidden=false;
+        play.classList.toggle('running',running);
+        play.setAttribute('aria-label', (running?'Pause':elapsed>=duration?'Replay':'Play')+' prototype demonstration');
     }
     function pose(t){
         const ease=(a,b)=>T.MathUtils.smoothstep(t,a,b);
@@ -266,7 +269,7 @@ function mount(model) {
         forearm.rotation.z=elbow;
         wrist.rotation.z=-lift-elbow;
         flange.rotation.y=roll.rotation.y=-angle;
-        const opening=.37+.17*(attempt ? ease(stopAt,.16) : 0);
+        const opening=.37+.17*ease(stopAt,.16);
         const jawX=T.MathUtils.lerp(opening,clampedX,closed);
         fingers.forEach((jaw,i)=>jaw.position.x=i?jawX:-jawX);
 
@@ -284,70 +287,40 @@ function mount(model) {
     }
     function render(time) {
         frame=0;
-        const dt=Math.min(.1,(time-last)/1000);
+        const dt=last ? (time-last)/1000 : 0;
         last=time;
-        if(running){
-            progress+=dt/6;
-            if(!attempt && progress>=stopAt){
-                progress=stopAt;
-                running=false;
-                label('Jaws too narrow for the part','Widen & retry');
-            }else if(progress>=1){
-                progress=0;
-                from=1-from;
-                running=false;
-                attempt=2;
-                label('Part transferred','Run again');
-            }
+        if(running) elapsed=Math.min(duration,elapsed+dt);
+        // Leave time to read the clearance problem before opening the jaws.
+        const t=elapsed<1.5 ? 0 : elapsed<2.5 ? stopAt*(elapsed-1.5)
+            : elapsed<5 ? stopAt : elapsed<6 ? stopAt+.04*(elapsed-5)
+            : .16+.84*(elapsed-6)/6;
+        const message=elapsed<2.5 ? 'Can the gripper clear the widest part?'
+            : elapsed<5 ? 'The jaws are too narrow to fit around the part.'
+            : elapsed<8 ? 'Widen the grip and test again.'
+            : 'A bench test caught the mismatch before the full build.';
+        if(status.textContent!==message) status.textContent=message;
+        if(elapsed>=duration && running){ running=false; updateControl(); }
+        if(t!==renderedPose){
+            pose(t);
+            body.rotation.set(pitch,yaw,0,'XYZ');
+            renderer.render(scene,camera);
+            renderedPose=t;
         }
-        pose(progress);
-        body.rotation.set(pitch,yaw,0,'XYZ');
-        // Keep all four plate corners in the viewport while orbiting.
-        const depth=2.305*Math.abs(Math.cos(yaw))+3.73*Math.abs(Math.sin(yaw));
-        const drop=3.065*Math.cos(pitch)+depth*Math.sin(pitch);
-        body.scale.setScalar(Math.min(1,(camera.top-.09)/drop));
-        renderer.render(scene,camera);
         if(running) draw();
     }
-    function draw(){ if(visible&&!frame) frame=requestAnimationFrame(render); }
+    function draw(){ if(visible&&!document.hidden&&!frame) frame=requestAnimationFrame(render); }
     play.onclick=()=>{
-        if(attempt===2){ reset(); }
-        else if(progress===stopAt && !attempt) attempt=1;
+        if(elapsed>=duration) elapsed=0;
+        last=0;
         running=!running;
-        label(running ? (attempt ? 'Testing wider grip' : 'Checking clearance') : 'Test paused',running?'Pause':'Resume');
+        updateControl();
         draw();
     };
-    function reset(){
-        yaw=.55; pitch=.275; progress=0; from=1; running=false; attempt=0;
-        label('Drag to rotate','Test grip');
-        draw();
-    }
-    reset();
-    function turn(dx,dy) {
-        yaw+=dx;
-        pitch=T.MathUtils.clamp(pitch+dy,.08,.72);
-        draw();
-    }
-    canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Pick-and-place robot arm. Drag or use arrow keys to rotate. Home resets the robot.');
-    canvas.onkeydown=e=>{
-        if(e.key==='Home')reset();
-        else if(e.key.startsWith('Arrow')) turn(({ArrowLeft:-.13,ArrowRight:.13})[e.key]||0,({ArrowUp:-.13,ArrowDown:.13})[e.key]||0);
-        else return;
-        e.preventDefault();
-    };
-    canvas.onpointerdown=e=>{
-        if(!e.isPrimary) return;
-        drag=e;
-        canvas.setPointerCapture(e.pointerId);
-    };
-    canvas.onpointermove=e=>{
-        if(drag?.pointerId!==e.pointerId) return;
-        turn((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.009);
-        drag=e;
-    };
-    canvas.onlostpointercapture=()=>drag=null;
-    stage.querySelector('.reset-view').onclick=reset;
+    reducedMotion.addEventListener('change',event=>{
+        if(event.matches){ running=false; updateControl(); }
+    });
+    canvas.setAttribute('aria-hidden','true');
+    updateControl();
     new ResizeObserver(()=>{
         const {clientWidth:w,clientHeight:h}=view;
         if(!w||!h) return;
@@ -359,11 +332,26 @@ function mount(model) {
         camera.top=width*h/w/2;
         camera.bottom=-camera.top;
         camera.updateProjectionMatrix();
+        renderedPose=null;
         draw();
     }).observe(view);
-    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;draw();}).observe(view);
+    function resumeIfVisible(){
+        last=0;
+        draw();
+    }
+    new IntersectionObserver(([entry])=>{
+        visible=entry.isIntersecting;
+        resumeIfVisible();
+    }).observe(view);
+    document.addEventListener('visibilitychange',resumeIfVisible);
     view.append(canvas);
     stage.classList.add('ready');
-    canvas.onwebglcontextlost=()=>stage.classList.remove('ready');
-    canvas.onwebglcontextrestored=()=>{stage.classList.add('ready');draw();};
+    canvas.onwebglcontextlost=event=>{
+        event.preventDefault();
+        running=false;
+        play.hidden=true;
+        status.textContent='Can the gripper clear the widest part?';
+        stage.classList.remove('ready');
+    };
+    canvas.onwebglcontextrestored=()=>{renderedPose=null;stage.classList.add('ready');updateControl();draw();};
 }

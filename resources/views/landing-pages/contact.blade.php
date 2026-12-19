@@ -324,7 +324,7 @@ textarea.form-control {
 
                 <div class="form-group">
                     <label class="form-label" for="subject">Subject</label>
-                    <input type="text" id="subject" name="subject" class="form-control" required placeholder="{{ \App\Models\AppSetting::get('contact_form_subject_ph', 'What engineering challenge are you facing?') }}" value="{{ old('subject') }}">
+                    <input type="text" id="subject" name="subject" class="form-control" required placeholder="{{ \App\Models\AppSetting::get('contact_form_subject_ph', 'What engineering challenge are you facing?') }}" value="{{ old('subject', config('hardware_challenges')[request()->string('challenge')->toString()]['subject'] ?? '') }}">
                     @error('subject') <span style="color:red; font-size:0.8rem;">{{ $message }}</span> @enderror
                 </div>
 

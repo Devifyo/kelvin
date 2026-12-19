@@ -27,23 +27,25 @@
             <div class="viewport">
                 <img src="/img/frontend/vision.webp" alt="Industrial robotic arm with a parallel gripper and two docking stations">
             </div>
-            <div class="view-tools">
-                <span class="arm-status" role="status">Drag to rotate</span>
-                <button class="run-arm" type="button">Test grip</button>
-                <button class="reset-view" aria-label="Reset robot" title="Reset robot">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+            <div class="demo-caption">
+                <div>
+                    <span class="demo-label">Prototype testing</span>
+                    <p class="arm-status">Can the gripper clear the widest part?</p>
+                </div>
+                <button class="run-arm" type="button" aria-label="Play prototype demonstration" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="paused" d="M8 5v14l11-7z"/><path class="playing" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
                 </button>
             </div>
         </div>
         <div class="intro-copy">
             <div class="eyebrow">{{ $welcomeContent->hero_kicker ?? 'Agile hardware consulting' }}</div>
             <h1>{{ $welcomeContent->hero_h1_em ?? 'Reduce risk.' }} <strong>{{ $welcomeContent->hero_h1_strong ?? 'Ship faster.' }}</strong></h1>
-            <p>{{ $intro ?: $original }}</p>
+            <p>{{ $intro && $intro !== $original ? $intro : 'Dr. Kevin Thompson helps hardware teams find integration problems early, before a design change puts the launch date at risk.' }}</p>
             <div class="actions">
-                <a class="action" href="{{ $contact }}">{{ $welcomeContent->hero_cta_secondary_text ?? 'Talk to Kevin' }}
+                <a class="action" href="{{ $contact }}">{{ ($welcomeContent->hero_cta_secondary_text ?? 'Get in Touch') === 'Get in Touch' ? 'Talk to Kevin' : $welcomeContent->hero_cta_secondary_text }}
                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                 </a>
-                <a class="outline-link" href="#services">Explore services <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+                <a class="outline-link" href="#challenges">Find your challenge <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
             </div>
         </div>
     </section>
@@ -51,31 +53,16 @@
     @include('landing-pages.partials.trusted-by')
 
     @php
-        // Use the supplied Home1 wording in place of the original seed copy.
-        // Keep custom entries and subsequently added CMS items editable.
-        $seedPoints = [
-            'Don\'t discover the real problems until integration',
-            'Have development cycles that are too long',
-            'Discover too many risks only when they blow up—late',
-            'Have late design changes that are extremely expensive',
-            'Have hardware and software teams moving at different speeds',
-            'Don\'t get real customer feedback until it\'s too late',
-            'Have engineers spend months designing before testing assumptions',
-        ];
-        $points = [
-            'Late discovery of critical integration problems',
-            'Development cycles that are too long',
-            "Technical risks that aren't identified until they become expensive to address",
-            'Costly late-stage design changes',
-            'Hardware and software teams moving at different speeds',
-            'Customer feedback arriving too late to influence development',
-            'Engineers spending months designing before validating assumptions',
-        ];
-        $copy = array_combine($seedPoints, $points);
+        $guides = config('hardware_challenges');
+        $points = array_column($guides, 'title');
+        $guideKeys = [];
+        foreach ($guides as $key => $guide) {
+            $guideKeys[$guide['seed']] = $guideKeys[$guide['title']] = $key;
+        }
         $title = $welcomeContent->pain_title ?? null;
         $closing = $welcomeContent->pain_footer ?? null;
     @endphp
-    <section class="chapter hardware-risks" aria-labelledby="risks-heading">
+    <section id="challenges" class="chapter hardware-risks" aria-labelledby="risks-heading">
         <div class="chapter-intro">
             <div class="kicker">Hardware development</div>
             <h2 id="risks-heading">{{ $title && $title !== 'If your organization is experiencing...' ? $title : 'If your organization is experiencing ...' }}</h2>
@@ -84,7 +71,28 @@
         <div>
             <ol class="issues">
                 @foreach(($welcomeContent->pain_list ?? []) ?: $points as $point)
-                    <li><span class="index" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span><span>{{ $copy[$point] ?? $point }}</span></li>
+                    @php
+                        $key = $guideKeys[$point] ?? null;
+                        $guide = $guides[$key] ?? null;
+                        $inquiry = $guide && in_array($contact, [route('contact'), route('contact', [], false)], true)
+                            ? route('contact', ['challenge' => $key]) : $contact;
+                    @endphp
+                    <li>
+                        <details name="challenge" @if($loop->first) open @endif>
+                            <summary>
+                                <span class="index" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
+                                {{ $guide['title'] ?? $point }}
+                            </summary>
+                            <div class="next-step">
+                                @if($guide)
+                                    <p>{{ $guide['step'] }}</p>
+                                @endif
+                                <a class="text-link" href="{{ $inquiry }}">Discuss this with Kevin
+                                    <svg class="diagonal" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                                </a>
+                            </div>
+                        </details>
+                    </li>
                 @endforeach
             </ol>
             <a class="text-link help-link" href="{{ $contact }}">
@@ -98,6 +106,9 @@
         <div class="chapter-intro">
             <div class="kicker">{{ $welcomeContent->offer_kicker ?? 'What We Offer' }}</div>
             <h2>{{ $welcomeContent->offer_title ?? 'Consulting &' }} <em>{{ $welcomeContent->offer_title_em ?? 'Training Services' }}</em></h2>
+            @if(!$intro || $intro === $original)
+                <p>{{ $original }}</p>
+            @endif
             <p>{{ $welcomeContent->offer_body ?? 'Start with an assessment of your delivery process, work with Kevin on a specific project, or bring a hands-on class to your team.' }}</p>
             <a class="text-link" href="{{ $welcomeContent->hero_cta_primary_link ?? route('services.training') }}">{{ $welcomeContent->hero_cta_primary_text ?? 'View all services' }} <svg class="diagonal" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
