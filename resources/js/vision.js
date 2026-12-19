@@ -23,181 +23,237 @@ function mount() {
         lamp.position.set(x,y,z);
         scene.add(lamp);
     }
-    light(0xffedd6,3, -4,6,5);
+    light(0xffedd6,1.65, -4,6,5);
     light(0x91caff,4, 1,4,-4);
-    light(0xffbd72,2, 4,-2,1);
+    light(0xffbd72,.68, 4,-2,1);
     const body = new T.Group();
     scene.add(body);
-    const parts = [];
-    function section(center, offset) {
-        const group = new T.Group();
-        body.add(group);
-        parts.push({group,center,offset});
-        return group;
-    }
     const metal = (color,roughness=.28,metalness=.88) => new T.MeshStandardMaterial({color,roughness,metalness});
-    const navy = metal(0x314358), black = metal(0x151b24,.38,.7), steel = metal(0xb7c6d4,.21);
-    const brass = metal(0xffae4c,.24), board = metal(0x095461,.4,.36), ceramic = metal(0x15171b,.52,.24);
-    const tau = Math.PI*2;
+    const navy=metal(0x293a52), black=metal(0x121922,.44,.63), steel=metal(0xb7c6d4,.21);
+    const gold=metal(0xffb14d,.25,.74), pearl=metal(0xc0cddc,.28,.55);
+    const led=new T.MeshBasicMaterial({color:0xffcb77});
+    const tau=Math.PI*2;
     function add(parent,geo,mat,x,y,z) {
         const mesh = new T.Mesh(geo,mat);
         mesh.position.set(x,y,z);
         parent.add(mesh);
         return mesh;
     }
-    function box(parent,mat,w,h,d,x,y,z,r=.01) {
-        return add(parent,new RoundedBoxGeometry(w,h,d,2,r),mat,x,y,z);
+    function group(parent,x=0,y=0,z=0) {
+        const g=new T.Group();
+        parent.add(g);
+        g.position.set(x,y,z);
+        return g;
     }
-    function ring(parent,mat,r,h,z,bore=.001,x=0,y=0) {
-        const s=Math.min(.018,h*.24,(r-bore)*.25);
-        const profile=[[bore,-h/2],[r-s,-h/2],[r,-h/2+s],[r,h/2-s],[r-s,h/2],[bore,h/2],[bore,-h/2]];
-        const geo = new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),r>.5?128:32);
-        geo.rotateX(Math.PI/2);
-        return add(parent,geo,mat,x,y,z);
+    function box(parent,mat,w,h,d,x,y,z,r=.025) {
+        return add(parent,new RoundedBoxGeometry(w,h,d,3,r),mat,x,y,z);
     }
-    function screws(parent,span,z) {
-        for(const x of [-span,span]) for(const y of [-span,span]) {
-            ring(parent,steel,.085,.035,z,.039,x,y);
-            ring(parent,black,.04,.01,z,0,x,y);
+    function drum(parent,mat,r,h,y,top=r) {
+        return add(parent,new T.CylinderGeometry(top,r,h,80),mat,0,y,0);
+    }
+    function bolts(parent,r,y,n,size=.043) {
+        for(let i=0;i<n;i++){
+            const x=r*Math.cos(tau*i/n), z=r*Math.sin(tau*i/n);
+            add(parent,new T.CylinderGeometry(size,size,.025,16),steel,x,y,z);
+            add(parent,new T.CylinderGeometry(size*.57,size*.57,.01,6),black,x,y+.012,z);
         }
     }
-    const housing = section(-1.24,-1.55);
-    box(housing,navy,2.66,2.66,1.22,0,0,0,.15);
-    for(let i=0;i<8;i++) box(housing,navy,2.8,2.8,.082,0,0,-.53+i*.14,.04);
-    box(housing,steel,2.76,2.76,.1,0,0,-.65,.05);
-    box(housing,black,2.76,2.76,.21,0,0,.68,.09);
-    box(housing,navy,2.52,2.52,.03,0,0,.79);
-    screws(housing,1.19,.8);
-    for(const x of [-1.05,1.05]) for(const y of [-1.05,1.05]) ring(housing,brass,.095,.26,.935,.045,x,y);
-    for(const x of [-.55,.55]) {
-        ring(housing,steel,.36,.38,-.87,.26,x,0);
-        ring(housing,black,.26,.3,-.87,0,x,0);
-        for(let i=0;i<5;i++) ring(housing,brass,.025,.18,-.96,0,x+.15*Math.cos(i*tau/5),.15*Math.sin(i*tau/5));
-    }
-    const pcb = section(-.12,-.42);
-    box(pcb,board,2.44,2.44,.11,0,0,0,.05);
-    for(let side=0;side<4;side++){
-        const edge=new T.Group();
-        edge.rotation.z=side*Math.PI/2;
-        pcb.add(edge);
-        for(let i=0;i<18;i++){
-            const x=(i-8.5)*.096;
-            box(edge,brass,.049,.13,.012,x,1.1,.06);
-            box(edge,steel,.035,.18,.014,x,.76,.06);
-            box(edge,ceramic,.067,.106,.056,x,.76,.08);
+    function bearing(parent,x,r,width) {
+        const hub=group(parent,x);
+        hub.rotation.x=Math.PI/2;
+        drum(hub,pearl,r,width,0);
+        for(const sign of [-1,1]){
+            const face=group(hub,0,sign*width/2);
+            if(sign<0) face.rotation.x=Math.PI;
+            drum(face,black,r*.92,.05,.02);
+            drum(face,steel,r*.87,.05,.06);
+            drum(face,navy,r*.82,.08,.12);
+            drum(face,gold,r*.64,.045,.17);
+            drum(face,black,r*.57,.06,.19);
+            drum(face,navy,r*.49,.035,.23);
+            bolts(face,r*.74,.164,10,r*.044);
         }
-        for(let i=0;i<4;i++) box(edge,black,.32,.13,.07,(i-1.5)*.43,.936,.08);
     }
-    screws(pcb,1.05,.063);
-    box(pcb,black,1.32,1.24,.13,0,0,.12);
-    box(pcb,brass,1.19,1.07,.035,0,0,.19);
-    box(pcb,metal(0x386da4,.08,.66),1.1,.98,.042,0,0,.215);
-    const mountPlate=section(.23,.58);
-    // Leave an optical path through the mount to the sensor.
-    const outline = new T.Shape();
-    outline.moveTo(-1.2,-1.35);
-    outline.lineTo(1.2,-1.35).quadraticCurveTo(1.35,-1.35,1.35,-1.2);
-    outline.lineTo(1.35,1.2).quadraticCurveTo(1.35,1.35,1.2,1.35);
-    outline.lineTo(-1.2,1.35).quadraticCurveTo(-1.35,1.35,-1.35,1.2);
-    outline.lineTo(-1.35,-1.2).quadraticCurveTo(-1.35,-1.35,-1.2,-1.35);
-    const aperture = new T.Path();
-    aperture.absarc(0,0,.85,0,tau,true);
-    outline.holes.push(aperture);
-    add(mountPlate,new T.ExtrudeGeometry(outline,{depth:.26,bevelSize:.02,bevelThickness:.02,curveSegments:48}),navy,0,0,-.13);
-    for(const sign of [-1,1]) {
-        box(housing,navy,2.66,.085,.52,0,sign*1.285,1.045);
-        box(housing,navy,.085,2.5,.52,sign*1.285,0,1.045);
+    // Individual cast links with rounded, tapered shells and inset panels.
+    function shell(parent,length,a,b,depth,z,mat) {
+        const shape=new T.Shape();
+        shape.absarc(0,0,a,Math.PI/2,1.5*Math.PI);
+        shape.absarc(length,0,b,-Math.PI/2,Math.PI/2);
+        shape.closePath();
+        const bevel=Math.min(.075,depth*.36);
+        add(parent,new T.ExtrudeGeometry(shape,{depth:depth-2*bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:5,curveSegments:32}),mat,0,0,z-depth/2+bevel);
     }
-    screws(mountPlate,1.19,.155);
-    ring(mountPlate,brass,1.22,.09,.19,.88);
-    ring(mountPlate,black,1.17,.15,.305,.87);
-    ring(mountPlate,steel,1.14,.08,.41,.9);
-    ring(mountPlate,black,.91,.33,.32,.79);
-    for(let i=0;i<10;i++) ring(mountPlate,black,.04,.02,.45,0,1.03*Math.cos(i*tau/10),1.03*Math.sin(i*tau/10));
-    const lens=section(.72,1.55);
-    ring(lens,black,.89,.24,.08,.68);
-    ring(lens,steel,1.03,.13,.23,.71);
-    ring(lens,black,1.105,.95,.755,.72);
-    ring(lens,brass,1.126,.09,.37,.87);
-    ring(lens,brass,1.126,.038,.47,.87);
-    for(let i=0;i<112;i++){
-        const a=tau*i/112;
-        box(lens,navy,.038,.043,.49,1.11*Math.sin(a),1.11*Math.cos(a),.8).rotation.z=-a;
+    function cable(parent,points,r,mat) {
+        const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+        add(parent,new T.TubeGeometry(path,56,r,12,false),mat,0,0,0);
     }
-    ring(lens,steel,1.115,.035,1.105,.96);
-    ring(lens,navy,1.145,.155,1.206,.94);
-    for(let i=0;i<6;i++) ring(lens,i===1?steel:black,.99-i*.043,.06,1.247-i*.036,.932-i*.043);
-    const glass=new T.ShaderMaterial({
-        vertexShader:`varying vec3 n; varying vec2 p;
-        void main(){ n=normalMatrix*normal;p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-        fragmentShader:`varying vec3 n; varying vec2 p;
-        void main(){
-            vec2 v=reflect(vec3(0.,0.,-1.),normalize(n)).xy;
-            float r=length(p);
-            vec3 c=vec3(.003,.006,.017)+vec3(.025,.13,.28)*pow(r,3.);
-            c+=vec3(.025,.06,.13)*exp(-180.*pow(abs(r-.49),2.));
-            c+=vec3(.28,.15,.045)*exp(-2400.*pow(abs(r-.64),2.));
-            c+=vec3(.25,.45,.72)*exp(-16.*length(p-vec2(.18,.25)));
-            c+=vec3(.65,.85,1.)*(1.-smoothstep(.055,.06,length(p-vec2(.18,.25))));
-            c+=vec3(.25,.46,.75)*exp(-1300.*pow(abs(r-.33),2.));
-            c+=vec3(.1,.26,.49)*exp(-4000.*pow(abs(r-.44),2.));
-            c+=vec3(.3,.5,.75)*smoothstep(.48,.92,v.y)*(.5+.5*v.x);
-            c+=vec3(.9,.75,.52)*exp(-90.*pow(abs(v.y-.78+.3*v.x),2.))*smoothstep(.22,.72,-p.x);
-            gl_FragColor=vec4(c,1.);
-            #include <colorspace_fragment>
-        }`
+    const baseX=1.48, baseY=-1.46, upperLength=3.38, reach=4.14;
+    const foot=group(body,baseX,baseY);
+    drum(foot,black,1.19,.13,-1.25);
+    drum(foot,steel,1.16,.08,-1.15);
+    drum(foot,navy,1.12,.13,-1.06);
+    bolts(foot,1,-.984,14,.062);
+    drum(foot,pearl,.91,.44,-.78,.77);
+    drum(foot,black,.79,.14,-.5);
+    drum(foot,gold,.795,.07,-.49);
+    const swivel=group(foot);
+    drum(swivel,navy,.77,.27,-.32,.71);
+    const shoulder=group(swivel);
+    shell(shoulder,upperLength,.59,.43,.95,0,pearl);
+    bearing(shoulder,0,.74,1.29);
+    for(const side of [-1,1]){
+        const panel=group(shoulder,.96,0,side*.476);
+        shell(panel,1.64,.26,.17,.045,0,navy);
+        for(let i=0;i<8;i++) box(panel,black,.07,.28-i*.013,.045,.13*i,0,side*.03).rotation.z=.27;
+        box(panel,gold,.36,.055,.04,1.4,0,side*.032);
+        cable(shoulder,[[.06,-.58,side*.25],[.55,-.9,side*.25],[1.38,-.79,side*.25],[2.64,-.66,side*.25],[3.33,-.42,side*.25]],.081,black);
+    }
+    const forearm=group(shoulder,upperLength);
+    // Offset the forearm along the elbow axis so it can fold past the upper link.
+    const link=group(forearm,0,0,.84);
+    shell(link,reach,.45,.265,.72,0,pearl);
+    bearing(forearm,0,.605,1.37);
+    bearing(link,0,.57,.84);
+    const stripe=group(link,.81,0,.368);
+    shell(stripe,2.47,.17,.1,.035,0,navy);
+    for(let i=0;i<3;i++) box(stripe,gold,.075,.22,.022,.04+i*.134,0,.026).rotation.z=-.36;
+    box(stripe,led,.63,.032,.02,1.99,0,.023);
+    cable(link,[[.02,-.44,0],[.4,-.79,0],[1.48,-.68,0],[3.35,-.51,0],[3.91,-.24,0]],.067,black);
+    cable(link,[[.13,-.41,.15],[.62,-.687,.15],[1.42,-.59,.15],[3.47,-.435,.15],[3.91,-.24,.15]],.038,gold);
+    for(const x of [1.23,3.1]) box(link,navy,.115,.31,.43,x,x<2?-.57:-.43,.04);
+    const wrist=group(link,reach);
+    bearing(wrist,0,.395,.79);
+    drum(wrist,black,.29,.31,-.415);
+    drum(wrist,steel,.34,.085,-.56);
+    drum(wrist,gold,.32,.08,-.64);
+    drum(wrist,navy,.305,.18,-.76);
+    const tool=group(wrist,0,-.87);
+    box(tool,steel,1.18,.2,.51,0,0,0);
+    box(tool,black,1.22,.145,.52,0,-.115,0);
+    const fingers=[-1,1].map(side=>{
+        const jaw=group(tool);
+        box(jaw,navy,.245,.215,.46,0,-.21,0);
+        box(jaw,steel,.12,.5,.3,0,-.48,0);
+        box(jaw,black,.045,.32,.29,-side*.075,-.56,0);
+        box(jaw,gold,.067,.15,.308,0,-.57,0);
+        return jaw;
     });
-    const optic=add(lens,new T.SphereGeometry(.76,96,48),glass,0,0,1.01);
-    optic.scale.z=.29;
-    // Batch static detail by material within each independently moving section.
-    for(const {group} of parts) {
-        const batches=new Map();
-        group.updateMatrixWorld();
-        group.traverse(mesh=>{
-            if(!mesh.isMesh) return;
-            if(!batches.has(mesh.material)) batches.set(mesh.material,[]);
-            batches.get(mesh.material).push((mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry).applyMatrix4(mesh.matrixWorld));
-        });
-        group.clear();
-        for(const [mat,geometries] of batches) {
-            group.add(new T.Mesh(mergeGeometries(geometries),mat));
-            geometries.forEach(geo=>geo.dispose());
-        }
+    // Two docking positions on the same arc about the base.
+    const radius=3.65, stations=[-.47,.19], floor=-2.775;
+    function position(angle){
+        return [baseX-radius*Math.cos(angle)+.84*Math.sin(angle),radius*Math.sin(angle)+.84*Math.cos(angle)];
     }
-
+    for(const angle of stations){
+        const [x,z]=position(angle);
+        const pad=group(body,x,floor,z);
+        drum(pad,navy,.76,.1,.05);
+        drum(pad,steel,.71,.045,.12);
+        drum(pad,black,.65,.03,.154);
+        add(pad,new T.TorusGeometry(.58,.014,8,64),gold,0,.17,0).rotation.x=Math.PI/2;
+    }
+    const block=group(body);
+    box(block,gold,.64,.64,.64,0,0,0,.066);
+    for(let i=0;i<4;i++){
+        const panel=group(block);
+        panel.rotation.y=i*Math.PI/2;
+        box(panel,navy,.37,.37,.018,0,0,.32);
+        box(panel,gold,.26,.26,.02,0,0,.332);
+    }
+    // Merge fixed meshes in local coordinates, leaving articulated groups independent.
+    function batch(node) {
+        const batches=new Map();
+        for(const child of [...node.children]){
+            if(!child.isMesh){batch(child);continue;}
+            child.updateMatrix();
+            const geo=child.geometry.index?child.geometry.toNonIndexed():child.geometry;
+            if(!batches.has(child.material)) batches.set(child.material,[]);
+            batches.get(child.material).push(geo.applyMatrix4(child.matrix));
+            node.remove(child);
+        }
+        for(const [mat,geos] of batches) node.add(new T.Mesh(mergeGeometries(geos),mat));
+    }
+    batch(body);
     const view=stage.querySelector('.viewport');
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let pitch=.38,yaw=-.88,spread=reduced.matches?1:.32,target=1,drag,visible=false,frame=0,last=0;
-    const buttons=stage.querySelectorAll('[data-spread]');
+    const play=stage.querySelector('.run-arm');
+    let pitch=.23,yaw=.39,drag,visible=false,frame=0,last=0,progress=0,from=1,running=false;
+    const restingY=floor+.49;
+    const status=stage.querySelector('.arm-status');
+    let attempt=0;
+    const stopAt=.088; // Stop with the jaws just above the workpiece.
+    function label(message, action){
+        status.textContent=message;
+        status.classList.toggle('idle',message==='Drag to rotate');
+        play.textContent=action;
+        play.classList.toggle('playing',running);
+    }
+    function pose(t){
+        const ease=(a,b)=>T.MathUtils.smoothstep(t,a,b);
+        const source=stations[from], destination=stations[1-from];
+        const travel=ease(.36,.65);
+        const angle=T.MathUtils.lerp(source,destination,travel);
+        const closed=ease(.16,.24)-ease(.77,.85);
+        const lowered=ease(0,.16)-ease(.24,.39)+ease(.62,.77)-ease(.85,1);
+        const height=T.MathUtils.lerp(1.09,restingY+1.43,lowered);
+        // Solve the two-link triangle and counter-rotate the wrist to keep the jaws vertical.
+        const dy=height-baseY;
+        const elbow=Math.acos(T.MathUtils.clamp((radius*radius+dy*dy-upperLength**2-reach**2)/(2*upperLength*reach),-1,1));
+        const lift=Math.atan2(dy,-radius)-Math.atan2(reach*Math.sin(elbow),upperLength+reach*Math.cos(elbow));
+        swivel.rotation.y=angle;
+        shoulder.rotation.z=lift;
+        forearm.rotation.z=elbow;
+        wrist.rotation.z=-lift-elbow;
+        tool.rotation.y=-angle;
+        fingers.forEach((jaw,i)=>jaw.position.x=(i?1:-1)*(.37+.17*(attempt ? ease(stopAt,.104) : 0)-.121*closed));
+        const [x,z]=position(angle);
+        block.position.set(x,t>=.24&&t<=.77?height-1.43:restingY,z);
+    }
     function render(time) {
         frame=0;
-        const dt=Math.min(.08,(time-last)/1000);
+        const dt=Math.min(.1,(time-last)/1000);
         last=time;
-        spread=reduced.matches?target:T.MathUtils.damp(spread,target,7,dt);
-        if(Math.abs(spread-target)<.001) spread=target;
-        for(const {group,center,offset} of parts) group.position.z=center+offset*spread;
-        body.rotation.set(pitch,yaw+.23*(1-spread),-.12,'YXZ');
-        // Allow room for the rear corners as the camera tilts upright.
-        const tilt = T.MathUtils.smoothstep(Math.abs(pitch),.4,1);
-        body.scale.setScalar((1.25-.25*spread)*(1-.13*tilt));
+        if(running){
+            progress+=dt/5;
+            if(!attempt && progress>=stopAt){
+                progress=stopAt;
+                running=false;
+                label('Jaws too narrow for the part','Widen & retry');
+            }else if(progress>=1){
+                progress=0;
+                from=1-from;
+                running=false;
+                attempt=2;
+                label('Part transferred','Run again');
+            }
+        }
+        pose(progress);
+        body.rotation.set(pitch,yaw,0,'XYZ');
+        body.scale.setScalar(1-.16*T.MathUtils.smoothstep(pitch,.23,.64));
         renderer.render(scene,camera);
-        if(spread!==target) draw();
+        if(running) draw();
     }
     function draw(){ if(visible&&!frame) frame=requestAnimationFrame(render); }
-    buttons.forEach(button=>button.onclick=()=>{
-        target=Number(button.dataset.spread);
-        buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
+    play.onclick=()=>{
+        if(attempt===2){ reset(); }
+        else if(progress===stopAt && !attempt) attempt=1;
+        running=!running;
+        label(running ? (attempt ? 'Testing wider grip' : 'Checking clearance') : 'Test paused',running?'Pause':'Resume');
         draw();
-    });
+    };
+    function reset(){
+        yaw=.39; pitch=.23; progress=0; from=1; running=false; attempt=0;
+        label('Drag to rotate','Test grip');
+        draw();
+    }
+    reset();
     function turn(dx,dy) {
         yaw+=dx;
-        pitch=T.MathUtils.clamp(pitch+dy,-1.45,1.45);
+        pitch=T.MathUtils.clamp(pitch+dy,-.1,.72);
         draw();
     }
     canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Machine vision camera. Drag or use arrow keys to rotate. Home resets the angle.');
+    canvas.setAttribute('aria-label','Pick-and-place robot arm. Drag or use arrow keys to rotate. Home resets the robot.');
     canvas.onkeydown=e=>{
-        if(e.key==='Home'){yaw=-.88;pitch=.38;draw();}
+        if(e.key==='Home')reset();
         else if(e.key.startsWith('Arrow')) turn(({ArrowLeft:-.13,ArrowRight:.13})[e.key]||0,({ArrowUp:-.13,ArrowDown:.13})[e.key]||0);
         else return;
         e.preventDefault();
@@ -213,13 +269,13 @@ function mount() {
         drag=e;
     };
     canvas.onlostpointercapture=()=>drag=null;
-    stage.querySelector('.reset-view').onclick=()=>{yaw=-.88; pitch=.38; draw();};
+    stage.querySelector('.reset-view').onclick=reset;
     new ResizeObserver(()=>{
         const {clientWidth:w,clientHeight:h}=view;
         if(!w||!h) return;
         renderer.setPixelRatio(Math.min(devicePixelRatio,2));
         renderer.setSize(w,h,false);
-        const width=Math.max(8.5,6.8*w/h);
+        const width=Math.max(8.5,7.0*w/h);
         camera.left=-width/2;
         camera.right=width/2;
         camera.top=width*h/w/2;
