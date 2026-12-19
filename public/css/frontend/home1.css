@@ -147,7 +147,7 @@ body #nav.pinned { background: #08121ff7 !important; backdrop-filter: blur(12px)
 #trusted-by { padding-block: 32px; background: #101e2d; color: white; border-color: #ffffff24; }
 .trusted-wrap { display: flex; align-items: center; gap: 2vw; }
 .trusted-heading { flex: 0 0 155px; }
-.trusted-heading .kicker { display:none; }
+.trusted-heading .kicker { display:block; color:var(--gold); font-size:10px; margin-bottom:8px; }
 #trusted-by-title, #trusted-by-title em {
   font: 600 12px/1.65 "DM Sans",sans-serif;
   letter-spacing: .15em;
@@ -157,9 +157,10 @@ body #nav.pinned { background: #08121ff7 !important; backdrop-filter: blur(12px)
 }
 .trusted-link { color: var(--gold); white-space: nowrap; border: none; padding: 12px 0; gap: 10px; font-size: 14px; }
 .trusted-link:hover { background: transparent; color: white; }
-.trusted-grid { border: none; flex: 1; --columns: 6; }
+.trusted-grid { border: none; flex: 1; --columns: 7; }
 .trusted-logo { height: 60px; box-shadow: none; }
 .trusted-logo img { filter: brightness(0) invert(1); opacity: .83; max-height: 39px; }
+.trusted-logo img:is([src$="/GoPro.svg"],[src$="/WesternUnion.svg"],[src$="/WellsFargo.svg"]) { filter: grayscale(1); mix-blend-mode: screen; }
 .trusted-logo a:is(:hover,:focus-visible) { background: transparent; }
 .trusted-logo a:hover img { opacity: 1; }
 .chapter {
@@ -179,7 +180,7 @@ body #nav.pinned { background: #08121ff7 !important; backdrop-filter: blur(12px)
 .chapter h2 { margin: 22px 0; }
 #services { background: var(--paper); color: var(--night); }
 #services :is(.kicker, em) { color: var(--bronze); }
-#services p {
+#services p, .hardware-risks p {
   font: 400 17px/1.75 "DM Sans", sans-serif;
   color: #485465;
 }
@@ -205,9 +206,16 @@ body #nav.pinned { background: #08121ff7 !important; backdrop-filter: blur(12px)
 .service-list details[open] { padding-bottom: 22px; }
 .course { display: block; padding-block: 11px; }
 #principal.principal { background: white; align-items: center; }
-.principal img { width: 100%; max-height: 455px; object-fit: cover; object-position: center 27%; border-radius: 6px; }
-.principal:not(:has(img)) { grid-template-columns: minmax(0,780px); }
+.principal-media > img { width: 100%; max-height: 455px; object-fit: cover; object-position: center 27%; border-radius: 6px; }
+.principal-media .book { margin-top:28px; }
 .principal p { color: #485465; font-size: 18px; line-height: 1.75; }
+.principal p + p { margin-top:16px; }
+.principal .book-details p { font-size:14px; line-height:1.55; }
+.principal .book-img img { width:100%; }
+.hardware-risks .issues { list-style:none; margin:0; padding:0; }
+.hardware-risks .issues li { padding-block:20px; font-size:clamp(17px,1.35vw,22px); }
+.hardware-risks .help-link { font:700 clamp(24px,2vw,32px) Manrope,sans-serif; margin-top:22px; }
+.hardware-risks .help-link svg { width:24px; height:24px; }
 .principal h2 em { color: var(--bronze); display: inline; }
 #faq .faq-cta { display: none; }
 #faq { background: var(--paper); }
@@ -283,7 +291,7 @@ body #nav.pinned { background: #08121ff7 !important; backdrop-filter: blur(12px)
   .trusted-heading { flex-basis: 125px; }
   .chapter { grid-template-columns: minmax(0,1fr); gap: 35px; }
   .invitation-photo { width: 100%; opacity: .42; }
-  .principal img { aspect-ratio: 1.15; height: auto; }
+  .principal-media > img { aspect-ratio: 1.15; height: auto; }
 }
 @media (max-width: 355px) {
   .actions { gap: 12px; }
