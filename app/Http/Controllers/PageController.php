@@ -17,15 +17,23 @@ class PageController extends Controller
 
     public function home()
     {
-        $welcomeContent = WelcomePageContent::first();
+        return view('landing-pages.welcome', $this->homepageData());
+    }
 
-        return view('landing-pages.welcome', [
+    public function home1()
+    {
+        return view('landing-pages.home1', $this->homepageData());
+    }
+
+    private function homepageData(): array
+    {
+        return [
             'consultingServices' => $this->contentService->getConsultingServices(),
             'trainingClasses' => $this->contentService->getTrainingClasses(),
-            'welcomeContent' => $welcomeContent,
+            'welcomeContent' => WelcomePageContent::first(),
             'featuredClients' => $this->contentService->getFeaturedClients(),
             'clientsCount' => $this->contentService->getActiveClientsCount(),
-        ]);
+        ];
     }
 
     public function clients(Request $request)

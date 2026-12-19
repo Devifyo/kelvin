@@ -16,6 +16,7 @@ use App\Http\Controllers\VisaController;
 Route::controller(PageController::class)->group(function () {
     // Home
     Route::get('/', 'home')->name('home');
+    Route::get('/home1', 'home1')->name('home1');
     
     // About
     Route::get('/about-kevin-thompson', 'about')->name('about');
