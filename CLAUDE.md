@@ -16,7 +16,8 @@ docker exec kevin_app php artisan seo:generate   # rewrite robots.txt / sitemap.
 npm run build                                # vite assets
 ```
 
-Local URL: `https://kevin.devifyo.cloud` (prod: `kevinthompsonphd.com`).
+Staging URL: `https://kevin.devifyo.com` (prod: `kevinthompsonphd.com`). The old staging
+domain `kevin.devifyo.cloud` is retired. `/var/www/kevin` is a symlink to this checkout.
 
 ---
 
@@ -37,7 +38,7 @@ most often — they apply to *every* change, including ones that look purely cos
    `@section('meta_description')`, `@section('og_type')`, `@section('og_image')`.
    Never redeclare `<title>`, `<meta>`, or `<link rel="canonical">` in a page view.
 4. **No hardcoded domains.** Use `route()`, `url()`, `asset()`. A literal
-   `kevinthompsonphd.com` or `devifyo.cloud` in a view is a bug.
+   `kevinthompsonphd.com`, `devifyo.com` or `devifyo.cloud` in a view is a bug.
 5. **Never let an indexed URL 404.** Renaming a published route requires a 301 redirect.
 6. **Don't hand-edit `public/{robots.txt,sitemap.xml,llms.txt}`.** They are generated —
    edit [SeoGenerator](app/Services/SeoGenerator.php) and re-run `seo:generate`.
@@ -77,11 +78,11 @@ explicitly with `/seo schema <url>`.
 
 ```bash
 # 1. Exactly one H1, page still 200s
-curl -s -k https://kevin.devifyo.cloud/<path> | grep -c '<h1'
+curl -s https://kevin.devifyo.com/<path> | grep -c '<h1'
 
 # 2. No hardcoded domains in rendered output (.backup files are dead, ignore them;
 #    bare 127.0.0.1 in TrackVisitor/VisaController are IP comparisons, not URLs)
-grep -rn "https\?://\(www\.\)\?\(kevinthompsonphd\.com\|kevin\.devifyo\.cloud\|localhost\)" \
+grep -rn "https\?://\(www\.\)\?\(kevinthompsonphd\.com\|kevin\.devifyo\.\(com\|cloud\)\|localhost\)" \
   --include="*.blade.php" --include="*.php" resources/views app
 
 # 3. Sitemap still valid

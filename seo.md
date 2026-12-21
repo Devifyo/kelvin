@@ -93,7 +93,7 @@ The master layout uses Blade's `@yield` directive with sensible defaults. Per-pa
 ### What NOT to add to a per-page view
 - Do **not** redeclare `<title>`, `<meta>`, `<link rel="canonical">` directly. The layout owns them.
 - Do **not** declare a second `Organization` or `Person` JSON-LD block — the layout already emits them as canonical entities. Reference them via `@id` (see "JSON-LD" below).
-- Do **not** set OG image to a `kevin.devifyo.cloud` or other dev domain. Use `asset()` so the URL always comes from `APP_URL`.
+- Do **not** set OG image to a `kevin.devifyo.com` (staging) or other dev domain. Use `asset()` so the URL always comes from `APP_URL`.
 
 ---
 
@@ -314,7 +314,7 @@ Two concerns: the `<img>` element on the page, and the image's discoverability v
 ```
 
 Rules:
-- **Always `asset()`** for site-hosted images. Never hardcode `https://kevin.devifyo.cloud/...` or any other domain.
+- **Always `asset()`** for site-hosted images. Never hardcode `https://kevin.devifyo.com/...` or any other domain.
 - **Alt text** must describe the image AND include the target keyword once, naturally. Never dump keywords. For decorative images, `alt=""`.
 - **Above-the-fold images**: `loading="eager" fetchpriority="high"`. **Below-the-fold**: `loading="lazy"`.
 - **`width` and `height`** attributes are required to prevent CLS.
@@ -449,7 +449,7 @@ Run through this list in order:
 
 ## Common pitfalls
 
-- **Hardcoding domain URLs.** Anywhere you write `https://kevinthompsonphd.com/...` or `https://kevin.devifyo.cloud/...` is a future bug. Use `asset()` for static files in `public/`, `url()` for absolute URLs, `route('name')` for named routes. `URL::forceScheme('https')` (in `AppServiceProvider`) ensures these always come back as HTTPS.
+- **Hardcoding domain URLs.** Anywhere you write `https://kevinthompsonphd.com/...` or `https://kevin.devifyo.com/...` is a future bug. Use `asset()` for static files in `public/`, `url()` for absolute URLs, `route('name')` for named routes. `URL::forceScheme('https')` (in `AppServiceProvider`) ensures these always come back as HTTPS.
 - **Editing `public/sitemap.xml` directly.** It will be overwritten the next time anyone saves a Post, Service, Paper, or AppSetting. Edit `SeoGenerator` instead.
 - **Adding a `<meta name="robots">` to a page-level Blade.** The site has no general robots meta yet (intentional — defaults to indexable). For a single page that should NOT be indexed, push to the `@stack('schema')` slot in the layout's `<head>`:
   ```blade
