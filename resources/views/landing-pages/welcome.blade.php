@@ -361,6 +361,8 @@
         </div>
     </section>
 
+    @include('landing-pages.partials.agile-hardware-intro', ['intro' => \App\Models\WelcomePageContent::agileIntro($welcomeContent ?? null)])
+
     @include('landing-pages.partials.trusted-by')
 
     @include('landing-pages.partials.faq')

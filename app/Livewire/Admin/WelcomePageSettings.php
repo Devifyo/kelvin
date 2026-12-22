@@ -95,6 +95,17 @@ class WelcomePageSettings extends Component
 
     public $trusted_cta_text;
 
+    // "Agile Hardware Development: An Adapted Approach" section (before the client logos)
+    public $ahd_enabled = true;
+
+    public $ahd_kicker;
+
+    public $ahd_title;
+
+    public $ahd_title_em;
+
+    public $ahd_body;
+
     // FAQ Section
     public $faq_enabled = true;
 
@@ -174,7 +185,20 @@ class WelcomePageSettings extends Component
             $this->offer_title = $content->offer_title;
             $this->offer_title_em = $content->offer_title_em;
             $this->offer_body = $content->offer_body;
+
+            $this->ahd_enabled = (bool) ($content->ahd_enabled ?? true);
+            $this->ahd_kicker = $content->ahd_kicker;
+            $this->ahd_title = $content->ahd_title;
+            $this->ahd_title_em = $content->ahd_title_em;
+            $this->ahd_body = $content->ahd_body;
         }
+
+        // Nothing saved yet: show Kevin's approved wording so there is text to edit.
+        if (blank($this->ahd_title) && blank($this->ahd_title_em)) {
+            $this->ahd_title = WelcomePageContent::AHD_TITLE;
+            $this->ahd_title_em = WelcomePageContent::AHD_TITLE_EM;
+        }
+        $this->ahd_body = WelcomePageContent::ahdCleanBody($this->ahd_body) ?? WelcomePageContent::ahdDefaultBody();
     }
 
     public function addFaqItem()
@@ -250,6 +274,11 @@ class WelcomePageSettings extends Component
             'offer_title' => 'nullable|string|max:255',
             'offer_title_em' => 'nullable|string|max:255',
             'offer_body' => 'nullable|string|max:2000',
+            'ahd_enabled' => 'boolean',
+            'ahd_kicker' => 'nullable|string|max:255',
+            'ahd_title' => 'nullable|string|max:255',
+            'ahd_title_em' => 'nullable|string|max:255',
+            'ahd_body' => 'nullable|string|max:10000',
         ]);
 
         $painListArray = array_filter(array_map('trim', explode("\n", $this->pain_list_string)));
@@ -312,6 +341,12 @@ class WelcomePageSettings extends Component
             'offer_title' => $this->offer_title,
             'offer_title_em' => $this->offer_title_em,
             'offer_body' => $this->offer_body,
+            'ahd_enabled' => (bool) $this->ahd_enabled,
+            'ahd_kicker' => $this->ahd_kicker,
+            'ahd_title' => $this->ahd_title,
+            'ahd_title_em' => $this->ahd_title_em,
+            // Only paragraphs, lists, bold/italic and links; an emptied text goes back to the original wording.
+            'ahd_body' => WelcomePageContent::ahdCleanBody($this->ahd_body),
         ];
 
         if ($this->contentId) {

@@ -402,6 +402,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 SEO
             </button>
+            <button type="button" wire:click="setTab('agile')" class="wps-tab {{ $tab === 'agile' ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                Agile Hardware
+            </button>
             <button type="button" wire:click="setTab('clients')" class="wps-tab {{ $tab === 'clients' ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 Clients
@@ -657,6 +661,96 @@
                         <label class="wps-label">Meta Keywords</label>
                         <input type="text" wire:model.live.debounce.500ms="seo_keywords" class="wps-input" placeholder="hardware consulting, agile, product development">
                         <div class="wps-hint">Comma-separated. Less critical for modern SEO, but still read by some tools.</div>
+                    </div>
+                </div>
+                @endif
+
+                <!-- ─── AGILE HARDWARE INTRO TAB (section before the client logos) ─── -->
+                @if($tab === 'agile')
+                <div wire:key="tab-agile"
+                     x-data
+                     x-init="$nextTick(() => {
+                        // Bring this section into view in the preview pane (scrolls the pane only).
+                        const pane = document.querySelector('.wps-preview-scroll'), block = document.getElementById('wps-preview-agile');
+                        if (pane && block) pane.scrollTop += block.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12;
+                     })">
+                    <div class="wps-section-label">"Agile Hardware Development" Section</div>
+
+                    <div class="wps-field">
+                        <label class="wps-label" style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer;">
+                            <input type="checkbox" wire:model.live="ahd_enabled" style="width: 18px; height: 18px; accent-color: var(--copper);">
+                            Show this section on the homepage
+                        </label>
+                        <div class="wps-hint">It appears just before the client logos and introduces the <strong>Agile Hardware Development</strong> page.</div>
+                    </div>
+
+                    <div class="wps-field">
+                        <label class="wps-label">Kicker / Eyebrow <span style="font-weight: 400; text-transform: none; letter-spacing: 0;">(optional)</span></label>
+                        <input type="text" wire:model.live.debounce.500ms="ahd_kicker" class="wps-input" placeholder="Leave empty for no label">
+                        <div class="wps-hint">Short label shown above the heading. Empty = no label.</div>
+                        @error('ahd_kicker') <div class="wps-hint" style="color: #ef4444;">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="wps-subsection">Heading</div>
+
+                    <div class="wps-grid-2">
+                        <div class="wps-field">
+                            <label class="wps-label">Regular Part</label>
+                            <input type="text" wire:model.live.debounce.500ms="ahd_title" class="wps-input" placeholder="{{ \App\Models\WelcomePageContent::AHD_TITLE }}">
+                            @error('ahd_title') <div class="wps-hint" style="color: #ef4444;">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="wps-field">
+                            <label class="wps-label">Italic Part</label>
+                            <input type="text" wire:model.live.debounce.500ms="ahd_title_em" class="wps-input" placeholder="{{ \App\Models\WelcomePageContent::AHD_TITLE_EM }}">
+                            @error('ahd_title_em') <div class="wps-hint" style="color: #ef4444;">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+                    <div class="wps-hint" style="margin-top: -0.6rem; margin-bottom: 1.25rem;">This is a section heading (H2). The homepage keeps its one main heading in the Hero tab.</div>
+
+                    <div class="wps-subsection">Text</div>
+
+                    <div class="wps-field" style="margin-bottom: 0;"
+                         x-data="{
+                            timer: null,
+                            start(el) {
+                                if (typeof tinymce === 'undefined') { console.error('TinyMCE failed to load.'); return; }
+                                const self = this;
+                                tinymce.remove('#wps-ahd-body');          // left over from an earlier visit to this tab
+                                // Site-page picker in the link dialog; no button style in this section.
+                                const links = KevinEditor.links(@js(route('admin.link-list')));
+                                delete links.link_class_list;
+                                tinymce.init({
+                                    ...links,
+                                    target: el,
+                                    menubar: false,
+                                    statusbar: false,
+                                    promotion: false,
+                                    height: 330,
+                                    plugins: 'lists link',
+                                    toolbar: 'undo redo | bold italic | bullist numlist | link unlink | removeformat',
+                                    valid_elements: 'p,br,a[href|target|rel],strong/b,em/i,u,ul,ol,li',
+                                    content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', sans-serif; font-size: 15px; line-height: 1.7; color: #1a2332; } a { color: #b5722a; }',
+                                    setup(editor) {
+                                        editor.on('init', () => editor.setContent(self.$wire.ahd_body || ''));
+                                        // Preview follows a moment after typing stops; leaving the editor sends the text at once.
+                                        editor.on('input change undo redo', () => {
+                                            clearTimeout(self.timer);
+                                            self.timer = setTimeout(() => self.$wire.set('ahd_body', editor.getContent()), 600);
+                                        });
+                                        editor.on('blur', () => { clearTimeout(self.timer); self.$wire.set('ahd_body', editor.getContent(), false); });
+                                    },
+                                });
+                            },
+                         }">
+                        <div wire:ignore>
+                            <textarea id="wps-ahd-body" x-init="$nextTick(() => start($el))"></textarea>
+                        </div>
+                        <div class="wps-hint">
+                            <strong>Links:</strong> select the words, click the link button and choose the page from <strong>Link list</strong>.
+                            The link to the Agile Hardware Development page shows as plain words while that page is unpublished.
+                            Clear the text and save to bring back the original wording.
+                        </div>
+                        @error('ahd_body') <div class="wps-hint" style="color: #ef4444;">{{ $message }}</div> @enderror
                     </div>
                 </div>
                 @endif
@@ -1008,6 +1102,11 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- AGILE HARDWARE INTRO BLOCK (same partial as the live homepage) -->
+                <div id="wps-preview-agile">
+                    @include('landing-pages.partials.agile-hardware-intro', ['intro' => \App\Models\WelcomePageContent::agileIntroFrom((bool) $ahd_enabled, $ahd_kicker, $ahd_title, $ahd_title_em, $ahd_body)])
+                </div>
 
                 <!-- TRUSTED BY / CLIENTS BLOCK -->
                 @if($trusted_enabled && ($featuredClients ?? collect())->isNotEmpty())

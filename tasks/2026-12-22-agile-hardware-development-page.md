@@ -169,11 +169,24 @@ Notes:
 
 ## Phase 6 — Home page intro (R1) — 1 day
 
-- [ ] Add the "Agile Hardware Development: An Adapted Approach" section just before the client logos.
-- [ ] Use an H2 heading (the home page already has its H1).
-- [ ] Link "Resource Library" to the Resource Library page.
-- [ ] Link "My consulting approach" to the new Agile Hardware Development page.
-- [ ] Add a new tab in Admin → Welcome Page to edit the section and switch it on or off.
+- [x] Add the "Agile Hardware Development: An Adapted Approach" section just before the client logos.
+- [x] Use an H2 heading (the home page already has its H1).
+- [x] Link "Resource Library" to the Resource Library page.
+- [x] Link "My consulting approach" to the new Agile Hardware Development page.
+- [x] Add a new tab in Admin → Welcome Page to edit the section and switch it on or off.
+
+
+**Done 2026-12-22.** Notes:
+- Section partial `landing-pages/partials/agile-hardware-intro.blade.php`, included in
+  `welcome.blade.php` right before `trusted-by` and reused by the admin live preview.
+- Admin → Welcome Page → **Agile Hardware** tab: on/off, optional kicker (empty by default —
+  Kevin's document has none), heading (regular + italic part), text in a small editor
+  (bold, italic, lists, links with the site Link list). Headings are not allowed in the text.
+- Fields `ahd_*` on `welcome_page_contents`; text columns stay NULL until edited and fall back to
+  Kevin's wording in `WelcomePageContent` (so production shows the section right after `migrate`,
+  nothing to enter). Clearing the text restores the original wording.
+- While the Agile Hardware Development page is unpublished, "My consulting approach" is shown as
+  plain words (no link to a 404); the link appears by itself when the page is published.
 
 **Done when:** the section shows on the home page and Kevin can edit it in Admin.
 
