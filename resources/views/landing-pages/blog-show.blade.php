@@ -30,7 +30,7 @@
 @endpush
 
 @push('styles')
-    <link rel="stylesheet" href="/css/frontend/blog-view.css">
+    <link rel="stylesheet" href="/css/frontend/blog-view.css?v={{ @filemtime(public_path('css/frontend/blog-view.css')) }}">
 @endpush
 
 @section('content')

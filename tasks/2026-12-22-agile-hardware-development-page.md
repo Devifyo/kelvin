@@ -89,23 +89,41 @@ Notes for later phases:
       (10). Full suite 191/191. Browser run: login → edit → leave warning → required title →
       import → save → public page → unpublish (404, menu hidden) → publish.
 
-**Blocker found:** staging's TinyMCE Cloud key is approved only for `kevin.devifyo.cloud`, so every
+**Resolved 2026-12-22 (staging):** new TinyMCE key applied; staging editors are editable.
+Production still needs a key approved for `kevinthompsonphd.com` (the new key is not).
+
+~~**Blocker found:**~~ staging's TinyMCE Cloud key is approved only for `kevin.devifyo.cloud`, so every
 editor in staging Admin is **read-only** (you cannot type; Import from Word still fills it). The
 same key is also read-only on `kevinthompsonphd.com`. Fix: add `kevin.devifyo.com` (and check
 `kevinthompsonphd.com`) under Approved Domains at tiny.cloud, or check which key production uses.
 
 ## Phase 4 — Images and diagrams (R5, R6) — 2 days
 
-- [ ] Allow image upload in the editor: SVG, PNG, JPG, GIF, WebP.
-- [ ] Clean SVG files on upload so they cannot carry harmful scripts.
-- [ ] Add **captions** under images.
-- [ ] Add **alt text** for every image.
-- [ ] Add **width and height** controls.
-- [ ] Add **alignment**: left, centre, right, full width.
-- [ ] Style images, diagrams and captions on the public page, including on mobile.
-- [ ] Give the Resource Library and Blog editors the same image features.
+- [x] Allow image upload in the editor: SVG, PNG, JPG, GIF, WebP
+      (`App\Http\Controllers\Admin\EditorImageController`, route `admin.tinymce.upload`).
+- [x] Clean SVG files on upload so they cannot carry harmful scripts (`enshrined/svg-sanitize`:
+      scripts, event handlers, `javascript:` links, remote references and embedded HTML removed;
+      files that are not valid SVG are refused). Bitmap pictures must really decode as
+      PNG/JPG/GIF/WebP and are stored under the extension their content calls for.
+- [x] Add **captions** under images (`<figure class="image"><img><figcaption>`): "Show caption" in
+      the picture dialog, or the **Caption** button on a selected picture.
+- [x] Add **alt text** for every image: field in the picture dialog ("Alt text & size" button);
+      pictures without alt text are outlined in red in the editor.
+- [x] Add **width and height** controls (picture dialog, proportions locked; or drag a corner).
+- [x] Add **alignment**: left, centre, right, full width — toolbar on the selected picture; stored
+      as a class on the `<img>` (`img-left`, `img-right`, `img-full`; none = centred).
+- [x] Style images, diagrams and captions on the public page, including on mobile (wrapped
+      pictures become full-width blocks under 640px). Styles live in `blog-view.css`, mirrored in
+      `css/admin/editor-content.css` so the editor shows what the page shows.
+- [x] Give the Resource Library and Blog editors the same image features (shared
+      `public/js/admin/editor-images.js`: `KevinEditor.images()` + `KevinEditor.setup()`).
+- [x] Tests: `tests/Feature/EditorImageUploadTest.php` (9). Full suite 200/200. Browser run on all
+      three editors.
 
-**Done when:** Kevin can insert an SVG diagram with a caption and alt text, resize it and align it.
+Notes:
+- New composer package → production deploy needs `composer install`.
+- Word import: Word stores an SVG picture with a PNG copy, and the importer uses the PNG. To get a
+  sharp SVG diagram, upload the SVG with the picture button after importing.
 
 ## Phase 5 — Links (R7, R11) — 1 day
 
@@ -164,7 +182,8 @@ same key is also read-only on `kevinthompsonphd.com`. Fix: add `kevin.devifyo.co
 - [ ] On production (`srv1635870`, `/var/www/kelvin`, native PHP, no Docker):
   - [ ] **PHP zip extension:** `php -m | grep -i zip`. If missing: `apt install php8.3-zip`
         (match `php -v`), then restart php-fpm. Import from Word does not work without it.
-  - [ ] `git pull` on `main`; `composer install --no-dev -o` if `composer.lock` changed.
+  - [ ] `git pull` on `main`; **`composer install --no-dev -o`** (required: Phase 4 added
+        `enshrined/svg-sanitize`).
   - [ ] `php artisan migrate --force`
   - [ ] `php artisan seo:generate`
   - [ ] `php artisan optimize:clear`
@@ -194,8 +213,7 @@ same key is also read-only on `kevinthompsonphd.com`. Fix: add `kevin.devifyo.co
 
 ## Open items
 
-- TinyMCE Cloud: approve `kevin.devifyo.com` for the API key (staging editors are read-only until then);
-  confirm production's key works on `kevinthompsonphd.com`.
+- TinyMCE Cloud: confirm production's key is approved for `kevinthompsonphd.com` (staging is fixed).
 
 - ~~Approval to rebuild the staging app container (Phase 1).~~ Done 2026-12-22.
 - Production content: Kevin imports the document in production Admin, or the staging copy ships as is.

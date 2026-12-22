@@ -23,8 +23,6 @@ use App\Livewire\Admin\TermsPageSettings;
 use App\Livewire\Admin\PageHeaders;
 use App\Livewire\Admin\CookieConsentSettings;
 use App\Livewire\Admin\AppSettings;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 /*
 |--------------------------------------------------------------------------
 | Admin Routes
@@ -69,16 +67,5 @@ Route::get('/visitors', VisitorAnalytics::class)->name('visitors');
 // Import from Word: .docx → HTML (+ its pictures) for the admin editors.
 Route::post('/word-import', \App\Http\Controllers\Admin\WordImportController::class)->name('word-import');
 
-Route::post('/tinymce-upload', function (Request $request) {
-    // Editor images only (pasted, inserted, or brought in by "Import from
-    // Word"). SVG is excluded: it can carry script.
-    $request->validate([
-        'file' => 'required|file|mimes:jpg,jpeg,png,gif,webp|max:20480', // 20 MB
-    ]);
-
-    if ($request->hasFile('file')) {
-        $path = $request->file('file')->store('blog/content-images', 'public');
-        return response()->json(['location' => Storage::url($path)]);
-    }
-    return response()->json(['error' => 'No file uploaded.'], 400);
-})->name('tinymce.upload');
+// Editor pictures (inserted, pasted or dropped): PNG, JPG, GIF, WebP, and SVG (sanitized).
+Route::post('/tinymce-upload', \App\Http\Controllers\Admin\EditorImageController::class)->name('tinymce.upload');

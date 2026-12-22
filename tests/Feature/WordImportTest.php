@@ -361,9 +361,12 @@ class WordImportTest extends TestCase
             'file' => UploadedFile::fake()->createWithContent('x.png', base64_decode(self::PNG)),
         ])->assertOk()->assertJsonPath('location', fn ($l) => str_starts_with($l, '/storage/blog/content-images/'));
 
+        // SVG is accepted since the Agile Hardware Development work, but only
+        // after sanitizing — see EditorImageUploadTest. Anything else is refused.
         foreach ([
-            UploadedFile::fake()->createWithContent('drawing.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
             UploadedFile::fake()->createWithContent('shell.php', '<?php echo 1;'),
+            UploadedFile::fake()->createWithContent('shell.svg', '<?php echo 1;'),
+            UploadedFile::fake()->createWithContent('page.png', '<html><script>alert(1)</script></html>'),
         ] as $bad) {
             $this->postJson(route('admin.tinymce.upload'), ['file' => $bad])->assertStatus(422);
         }

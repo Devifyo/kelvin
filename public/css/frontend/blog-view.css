@@ -558,3 +558,26 @@
 
 /* Picture that could not be imported — visible so it gets fixed */
 .rich-content p.doc-import-missing { padding: .75rem 1rem; border: 1px dashed #ef4444; color: #b91c1c; font-size: .9rem; }
+
+/* ── Pictures and diagrams placed in the admin editors (blog posts, Resource
+      Library full text, Agile Hardware Development). Alignment is a class on the
+      <img>: img-left / img-right / img-full (none = centred). Captions are
+      <figure class="image"><img><figcaption>. Keep in step with
+      css/admin/editor-content.css. ── */
+.rich-content h2, .rich-content h3, .rich-content h4 { clear: both; }
+.rich-content::after { content: ''; display: block; clear: both; }
+.rich-content figure.image { display: block; width: fit-content; max-width: 100%; margin: 2.5rem auto; }
+.rich-content figure.image img { display: block; margin: 0 auto; }
+/* width:0 + min-width:100% — the caption wraps at the picture's width instead of stretching the figure */
+.rich-content figure.image figcaption { width: 0; min-width: 100%; box-sizing: border-box; padding-top: .7rem; margin-top: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: .85rem; line-height: 1.5; color: var(--a11y-muted, #5e7080); text-align: center; }
+.rich-content img.img-left, .rich-content figure.image:has(img.img-left) { float: left; max-width: 50%; margin: .4rem 2rem 1.25rem 0; }
+.rich-content img.img-right, .rich-content figure.image:has(img.img-right) { float: right; max-width: 50%; margin: .4rem 0 1.25rem 2rem; }
+.rich-content figure.image img.img-left, .rich-content figure.image img.img-right { float: none; max-width: 100%; margin: 0 auto; }
+.rich-content img.img-full, .rich-content figure.image:has(img.img-full) { width: 100%; }
+.rich-content img.img-full { height: auto; }
+/* Phones: wrapped pictures go back to full-width blocks */
+@media (max-width: 640px) {
+    .rich-content img.img-left, .rich-content img.img-right,
+    .rich-content figure.image:has(img.img-left), .rich-content figure.image:has(img.img-right) { float: none; max-width: 100%; margin: 2rem auto; }
+    .rich-content figure.image img.img-left, .rich-content figure.image img.img-right { margin: 0 auto; }
+}

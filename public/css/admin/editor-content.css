@@ -42,3 +42,18 @@ aside.doc-textbox { display: block; margin: 1.5rem 0; padding: 1rem 1.25rem; bac
 section.doc-notes { display: block; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ivory3); font-size: 15px; }
 sup a { text-decoration: none; }
 p.doc-import-missing { padding: .6rem .9rem; border: 1px dashed #ef4444; color: #b91c1c; font-family: -apple-system, sans-serif; font-size: 14px; }
+
+/* ── Pictures and diagrams (js/admin/editor-images.js). Keep in step with the
+      "Pictures and diagrams" block in css/frontend/blog-view.css. ── */
+h2, h3, h4 { clear: both; }
+figure.image { display: block; width: fit-content; max-width: 100%; margin: 1.75rem auto; }
+figure.image img { display: block; margin: 0 auto; }
+/* width:0 + min-width:100% — the caption wraps at the picture's width instead of stretching the figure */
+figure.image figcaption { width: 0; min-width: 100%; box-sizing: border-box; padding-top: .55rem; font-family: -apple-system, sans-serif; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+img.img-left, figure.image:has(img.img-left) { float: left; max-width: 50%; margin: .35rem 1.75rem 1rem 0; }
+img.img-right, figure.image:has(img.img-right) { float: right; max-width: 50%; margin: .35rem 0 1rem 1.75rem; }
+figure.image img.img-left, figure.image img.img-right { float: none; max-width: 100%; margin: 0 auto; }
+img.img-full, figure.image:has(img.img-full) { width: 100%; }
+img.img-full { display: block; height: auto; }
+/* Pictures that still need alt text ("Image is decorative" clears the outline) */
+img:not([alt]):not([data-mce-object]), img[alt=""]:not([role="presentation"]):not([data-mce-object]) { outline: 2px dashed #ef4444; outline-offset: 3px; }

@@ -15,9 +15,9 @@
 @endif
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/frontend/blog-view.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/frontend/blog-view.css') }}?v={{ @filemtime(public_path('css/frontend/blog-view.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/frontend/paper-read.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/frontend/agile-hardware.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/frontend/agile-hardware.css') }}?v={{ @filemtime(public_path('css/frontend/agile-hardware.css')) }}">
 @endpush
 
 @section('content')

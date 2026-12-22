@@ -45,6 +45,7 @@
                     this.$nextTick(() => {
                         if (typeof tinymce === 'undefined') { console.error('TinyMCE failed to load.'); return; }
                         tinymce.init({
+                            ...KevinEditor.images(@js(route('admin.tinymce.upload')), @js(csrf_token())),
                             target: el,
                             menubar: true,
                             promotion: false,
@@ -56,31 +57,13 @@
                             toolbar: 'undo redo | blocks | bold italic | bullist numlist outdent indent | link image table | removeformat | code',
                             relative_urls: false,
                             remove_script_host: true,
-                            image_title: true,
-                            automatic_uploads: true,
-                            paste_data_images: true,
                             paste_merge_formats: true,
                             paste_webkit_styles: 'none',
                             paste_remove_styles_if_webkit: true,
                             invalid_elements: 'script,style,meta,link,h1',
-                            images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
-                                const xhr = new XMLHttpRequest();
-                                xhr.open('POST', @js(route('admin.tinymce.upload')));
-                                xhr.setRequestHeader('X-CSRF-TOKEN', @js(csrf_token()));
-                                xhr.upload.onprogress = (e) => progress(e.loaded / e.total * 100);
-                                xhr.onload = () => {
-                                    if (xhr.status < 200 || xhr.status >= 300) { reject('Upload failed (HTTP ' + xhr.status + ').'); return; }
-                                    const json = JSON.parse(xhr.responseText);
-                                    if (!json || typeof json.location !== 'string') { reject('Upload failed.'); return; }
-                                    resolve(json.location);
-                                };
-                                xhr.onerror = () => reject('Image upload failed.');
-                                const formData = new FormData();
-                                formData.append('file', blobInfo.blob(), blobInfo.filename());
-                                xhr.send(formData);
-                            }),
                             setup(editor) {
                                 self.editor = editor;
+                                KevinEditor.setup(editor);
                                 editor.on('init', () => {
                                     editor.setContent(self.$wire.body || '');
                                     self.editorReady = true;
@@ -358,6 +341,8 @@
                     <div class="ahp-hint">
                         Headings: use <strong>Heading 2</strong> for main sections and <strong>Heading 3</strong> for subsections — the page lists every Heading 2 under "On this page".
                         Word formatting clutter is removed when you save.
+                        <br><strong>Pictures and diagrams:</strong> use the picture button to upload a PNG, JPG, GIF, WebP or SVG file. Click a picture to align it
+                        (left, centre, right, full width), add a caption, or set its alt text and size. Drag a corner to resize. Pictures outlined in red still need alt text.
                     </div>
                 </div>
             </div>

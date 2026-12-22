@@ -272,6 +272,7 @@
                                     $nextTick(() => {
                                         if (typeof tinymce === 'undefined') { console.error('TinyMCE failed to load.'); return; }
                                         tinymce.init({
+                                            ...KevinEditor.images('{{ route('admin.tinymce.upload') }}', '{{ csrf_token() }}'),
                                             target: $el,
                                             menubar: true,
                                             height: 560,
@@ -282,32 +283,12 @@
                                             toolbar: 'undo redo | blocks | bold italic | alignleft aligncenter alignright | bullist numlist | link image table | code',
                                             relative_urls: false,
                                             remove_script_host: true,
-                                            image_title: true,
-                                            automatic_uploads: true,
-                                            paste_data_images: true,
                                             paste_merge_formats: true,
                                             paste_webkit_styles: 'none',
                                             paste_remove_styles_if_webkit: true,
                                             invalid_elements: 'script,style,meta,link',
-                                            images_upload_handler: function (blobInfo, progress) {
-                                                return new Promise((resolve, reject) => {
-                                                    const xhr = new XMLHttpRequest();
-                                                    xhr.open('POST', '{{ route('admin.tinymce.upload') }}');
-                                                    xhr.setRequestHeader('X-CSRF-TOKEN', '{{ csrf_token() }}');
-                                                    xhr.upload.onprogress = (e) => progress(e.loaded / e.total * 100);
-                                                    xhr.onload = () => {
-                                                        if (xhr.status < 200 || xhr.status >= 300) { reject('HTTP Error: ' + xhr.status); return; }
-                                                        const json = JSON.parse(xhr.responseText);
-                                                        if (!json || typeof json.location != 'string') { reject('Invalid JSON: ' + xhr.responseText); return; }
-                                                        resolve(json.location);
-                                                    };
-                                                    xhr.onerror = () => reject('Image upload failed.');
-                                                    const formData = new FormData();
-                                                    formData.append('file', blobInfo.blob(), blobInfo.filename());
-                                                    xhr.send(formData);
-                                                });
-                                            },
                                             setup: function (editor) {
+                                                KevinEditor.setup(editor);
                                                 editor.on('blur change', function () {
                                                     $wire.set('html_content', editor.getContent(), false);
                                                 });
@@ -320,7 +301,7 @@
                                 }
                             "></textarea>
                         </div>
-                        <span class="rl-help">Any Heading 1 is converted to Heading 2 on the public page so it keeps a single main heading. Word formatting clutter is removed when you save. The word count is shown at the bottom right of the editor.</span>
+                        <span class="rl-help">Any Heading 1 is converted to Heading 2 on the public page so it keeps a single main heading. Word formatting clutter is removed when you save. Click a picture to align it, add a caption, or set its alt text and size; pictures outlined in red still need alt text. The word count is shown at the bottom right of the editor.</span>
                         @error('html_content')<span class="error-msg">{{$message}}</span>@enderror
                     </div>
                 </div>

@@ -192,34 +192,16 @@
                                     $nextTick(() => {
                                         if (typeof tinymce !== 'undefined') {
                                             tinymce.init({
+                                                ...KevinEditor.images('{{ route('admin.tinymce.upload') }}', '{{ csrf_token() }}'),
                                                 target: $el,
                                                 menubar: true,
                                                 plugins: 'lists link image media code table',
                                             content_css: '{{ asset('css/admin/editor-content.css') }}?v={{ @filemtime(public_path('css/admin/editor-content.css')) }}',
                                             extended_valid_elements: 'aside[class|id],section[class|id]',
                                                 toolbar: 'undo redo | formatselect | bold italic | alignleft aligncenter alignright | bullist numlist | link image media | code',
-                                                image_title: true,
-                                                automatic_uploads: true,
-                                                images_upload_handler: function (blobInfo, progress) {
-                                                    return new Promise((resolve, reject) => {
-                                                        const xhr = new XMLHttpRequest();
-                                                        xhr.open('POST', '{{ route('admin.tinymce.upload') }}');
-                                                        xhr.setRequestHeader('X-CSRF-TOKEN', '{{ csrf_token() }}');
-                                                        xhr.upload.onprogress = (e) => progress(e.loaded / e.total * 100);
-                                                        xhr.onload = () => {
-                                                            if (xhr.status < 200 || xhr.status >= 300) { reject('HTTP Error: ' + xhr.status); return; }
-                                                            const json = JSON.parse(xhr.responseText);
-                                                            if (!json || typeof json.location != 'string') { reject('Invalid JSON: ' + xhr.responseText); return; }
-                                                            resolve(json.location);
-                                                        };
-                                                        xhr.onerror = () => reject('Image upload failed.');
-                                                        const formData = new FormData();
-                                                        formData.append('file', blobInfo.blob(), blobInfo.filename());
-                                                        xhr.send(formData);
-                                                    });
-                                                },
                                                 setup: function (editor) {
                                                     editorInstance = editor;
+                                                    KevinEditor.setup(editor);
                                                     editor.on('blur change', function () { $wire.set('content', editor.getContent()); });
                                                     editor.on('init', function () { editor.setContent($wire.get('content') || ''); });
                                                 }
