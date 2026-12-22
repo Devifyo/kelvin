@@ -189,6 +189,12 @@ Notes:
   - [ ] `php artisan optimize:clear`
   - [ ] TinyMCE account: `kevinthompsonphd.com` is in Approved Domains.
   - [ ] Admin login and Import from Word work on production.
+  - [ ] Upload an SVG and a PNG in Admin → Agile Hardware Page; try the Caption button on and off.
+  - [ ] The page starts unpublished on production: add the text, then click Publish.
+- [ ] Tell Kevin: Word import brings in an SVG picture as its PNG copy; for a sharp SVG diagram,
+      upload the SVG with the picture button after importing.
+- [ ] If an old blog post's pictures look broken, check for `../storage` paths (the Blog editor
+      now writes `/storage/...`; existing posts were not changed).
 - [ ] Check the live page, the menu, the home intro and the sitemap on kevinthompsonphd.com.
 - [ ] Ask Kevin to re-submit the sitemap in Google Search Console.
 
