@@ -152,6 +152,14 @@ Notes:
 - Kevin's notes say the 3 publications link to "its Resource Library page"; they point at the
   full-text (`/read`) pages as planned here. Switching to the summary pages is a pick from the
   same list — confirm with Kevin in Phase 8.
+- **The page text ships with the code.** `database/content/agile-hardware-development.html` holds
+  Kevin's text (with his notes); migration `2026_12_22_000002_fill_agile_hardware_page_text` puts
+  it into the page **only when the page is empty**, linking the notes against that server's
+  Resource Library. It never overwrites saved text and never publishes. So `migrate` on production
+  fills the page — no Word import to remember. **Phase 8: after the final content fixes on staging,
+  refresh this file from the staging text** (it is the copy production receives).
+- A note whose publication is missing is never shown to visitors; the link appears by itself once
+  the publication is added.
 - In a narrow browser window the Link list sub-menu is kept readable and on screen
   (`layouts/admin.blade.php` + `editor-images.js`).
 - Fixed in passing: a blog post with no excerpt and no meta description left a Blade section open

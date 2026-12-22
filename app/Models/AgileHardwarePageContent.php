@@ -82,6 +82,14 @@ class AgileHardwarePageContent extends Model
         }
 
         $html = DocxToHtml::withoutImportNotes((string) $this->body);
+
+        // A "[Hyperlink …]" note still in the text (its publication was not in the
+        // Resource Library when the text was saved): link it now if it can be, and
+        // never show the note itself to visitors.
+        if (str_contains($html, '[Hyperlink')) {
+            $html = \App\Support\HyperlinkNoteLinker::apply($html);
+            $html = preg_replace('/\s*\[Hyperlink[^\]<]*\]/u', '', $html);
+        }
         $html = preg_replace('#<(/?)h1(\s[^>]*)?>#i', '<$1h2$2>', $html);
 
         $toc  = [];
