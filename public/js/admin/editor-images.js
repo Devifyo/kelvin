@@ -15,9 +15,13 @@
    centred). The same classes are styled in css/admin/editor-content.css (in
    the editor) and css/frontend/blog-view.css (public pages).
 
+   Also: KevinEditor.links(listUrl) — pick a site page in the link dialog, and
+   make a link a button.
+
    Usage inside tinymce.init:
        tinymce.init({
            ...KevinEditor.images(uploadUrl, csrfToken),
+           ...KevinEditor.links(linkListUrl),
            …the editor's own options…,
            setup(editor) { KevinEditor.setup(editor); … }
        });
@@ -72,6 +76,32 @@
             paste_data_images: true,
             images_upload_handler: uploadHandler(uploadUrl, csrf),
             // Site-root paths (/storage/…), never ../storage/… or a hardcoded domain.
+            relative_urls: false,
+            remove_script_host: true,
+        };
+    }
+
+    /**
+     * Links: a "Link list" of the site's own pages in the link dialog (served by
+     * App\Http\Controllers\Admin\LinkListController as site-root paths), and a
+     * "Class" choice that turns a link into a button (a.content-button, styled in
+     * css/frontend/blog-view.css). The editor lists the "link" plugin itself.
+     */
+    function links(listUrl) {
+        return {
+            link_list: (success) => {
+                fetch(listUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+                    .then((r) => (r.ok ? r.json() : []))
+                    .then(success)
+                    .catch(() => success([]));
+            },
+            link_class_list: [
+                { title: 'Text link', value: '' },
+                { title: 'Button', value: 'content-button' },
+            ],
+            link_title: false,
+            link_default_protocol: 'https',
+            link_context_toolbar: true,
             relative_urls: false,
             remove_script_host: true,
         };
@@ -205,5 +235,5 @@
         });
     }
 
-    window.KevinEditor = { images, setup };
+    window.KevinEditor = { images, links, setup };
 })();

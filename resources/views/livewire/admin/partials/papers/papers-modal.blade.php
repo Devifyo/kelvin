@@ -273,6 +273,7 @@
                                         if (typeof tinymce === 'undefined') { console.error('TinyMCE failed to load.'); return; }
                                         tinymce.init({
                                             ...KevinEditor.images('{{ route('admin.tinymce.upload') }}', '{{ csrf_token() }}'),
+                                            ...KevinEditor.links('{{ route('admin.link-list') }}'),
                                             target: $el,
                                             menubar: true,
                                             height: 560,

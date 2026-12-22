@@ -57,3 +57,7 @@ img.img-full, figure.image:has(img.img-full) { width: 100%; }
 img.img-full { display: block; height: auto; }
 /* Pictures that still need alt text ("Image is decorative" clears the outline) */
 img:not([alt]):not([data-mce-object]), img[alt=""]:not([role="presentation"]):not([data-mce-object]) { outline: 2px dashed #ef4444; outline-offset: 3px; }
+
+/* ── Button links (link dialog → Class: Button). Mirrors a.content-button in blog-view.css ── */
+a.content-button { display: inline-flex; align-items: center; gap: .6rem; background: var(--copper); color: #fff; text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: .9rem 1.7rem; border-radius: 2px; }
+a.content-button::after { content: '\2192'; font-size: 16px; letter-spacing: 0; }

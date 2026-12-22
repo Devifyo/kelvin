@@ -67,5 +67,8 @@ Route::get('/visitors', VisitorAnalytics::class)->name('visitors');
 // Import from Word: .docx → HTML (+ its pictures) for the admin editors.
 Route::post('/word-import', \App\Http\Controllers\Admin\WordImportController::class)->name('word-import');
 
+// "Link list" in the editors' link dialog: the site's own pages as site-root paths.
+Route::get('/link-list', \App\Http\Controllers\Admin\LinkListController::class)->name('link-list');
+
 // Editor pictures (inserted, pasted or dropped): PNG, JPG, GIF, WebP, and SVG (sanitized).
 Route::post('/tinymce-upload', \App\Http\Controllers\Admin\EditorImageController::class)->name('tinymce.upload');

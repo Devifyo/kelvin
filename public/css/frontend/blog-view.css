@@ -581,3 +581,29 @@
     .rich-content figure.image:has(img.img-left), .rich-content figure.image:has(img.img-right) { float: none; max-width: 100%; margin: 2rem auto; }
     .rich-content figure.image img.img-left, .rich-content figure.image img.img-right { margin: 0 auto; }
 }
+
+/* ── Links placed in the admin editors ── */
+/* Buttons inside the page text: a link with class "content-button"
+   (e.g. "Schedule a Consultation"). */
+.rich-content a.content-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    background: var(--copper);
+    color: var(--white);
+    text-decoration: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 1rem 1.9rem;
+    border-radius: 2px;
+    transition: background .2s, transform .2s;
+}
+.rich-content a.content-button:hover { background: var(--slate); color: var(--white); transform: translateY(-1px); }
+.rich-content a.content-button::after { content: '\2192'; font-size: 1rem; letter-spacing: 0; }
+.rich-content p:has(> a.content-button:only-child) { margin: 2.5rem 0; }
+@media (max-width: 576px) {
+    .rich-content a.content-button { width: 100%; justify-content: center; }
+}

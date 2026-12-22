@@ -46,6 +46,7 @@
                         if (typeof tinymce === 'undefined') { console.error('TinyMCE failed to load.'); return; }
                         tinymce.init({
                             ...KevinEditor.images(@js(route('admin.tinymce.upload')), @js(csrf_token())),
+                            ...KevinEditor.links(@js(route('admin.link-list'))),
                             target: el,
                             menubar: true,
                             promotion: false,
@@ -343,6 +344,8 @@
                         Word formatting clutter is removed when you save.
                         <br><strong>Pictures and diagrams:</strong> use the picture button to upload a PNG, JPG, GIF, WebP or SVG file. Click a picture to align it
                         (left, centre, right, full width), add a caption, or set its alt text and size. Drag a corner to resize. Pictures outlined in red still need alt text.
+                        <br><strong>Links:</strong> select the words, click the link button, and choose the page from <strong>Link list</strong> (site pages, Resource Library items and their full-text versions, blog posts).
+                        To make a link a button, such as "Schedule a Consultation", set <strong>Class</strong> to Button.
                     </div>
                 </div>
             </div>

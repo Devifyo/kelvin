@@ -193,6 +193,7 @@
                                         if (typeof tinymce !== 'undefined') {
                                             tinymce.init({
                                                 ...KevinEditor.images('{{ route('admin.tinymce.upload') }}', '{{ csrf_token() }}'),
+                                                ...KevinEditor.links('{{ route('admin.link-list') }}'),
                                                 target: $el,
                                                 menubar: true,
                                                 plugins: 'lists link image media code table',

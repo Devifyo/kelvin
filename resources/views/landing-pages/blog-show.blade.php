@@ -2,7 +2,10 @@
 
 {{-- Dynamically inject SEO Meta Tags if you have them in your layout --}}
 @section('title', $post->meta_title ?? $post->title)
-@section('meta_description', $post->meta_description ?? $post->excerpt)
+{{-- Only when there is one: @section with a null value opens a block that never closes; the layout's default description is used instead. --}}
+@if($post->meta_description ?: $post->excerpt)
+    @section('meta_description', $post->meta_description ?: $post->excerpt)
+@endif
 @section('og_type', 'article')
 @if($post->featured_image_url)
     @section('og_image', url($post->featured_image_url))

@@ -127,16 +127,31 @@ Notes:
 
 ## Phase 5 — Links (R7, R11) — 1 day
 
-- [ ] Add a **link picker** to the editor listing site pages, Resource Library items (summary and
+- [x] Add a **link picker** to the editor listing site pages, Resource Library items (summary and
       HTML versions) and blog posts.
-- [ ] Link the 3 publications to their HTML pages:
+- [x] Link the 3 publications to their HTML pages:
   - Agile Processes for Hardware Development
   - Eleven Lessons Learned about Agile Hardware Development
   - Common Pathologies in Hardware Product Development: And What to Do About Them
-- [ ] Link "Explore Papers, Case Studies, and Presentations" to the Resource Library.
-- [ ] Link "Explore Consulting and Training Services" and "Learn More About Consulting and Training"
+- [x] Link "Explore Papers, Case Studies, and Presentations" to the Resource Library.
+- [x] Link "Explore Consulting and Training Services" and "Learn More About Consulting and Training"
       to the Consulting & Training page.
-- [ ] Make "Schedule a Consultation" a button that opens the Contact page.
+- [x] Make "Schedule a Consultation" a button that opens the Contact page.
+
+
+**Done 2026-12-22.** Notes:
+- Link dialog in all three editors has a **Link list** (Site pages, Resource Library incl. "— full
+  text" entries, Blog posts, Training classes) served by `Admin\LinkListController`
+  (`admin.link-list`), and **Class → Button** (`a.content-button`, styled in `blog-view.css`).
+  Addresses are site-root paths, so text written on staging works unchanged on production.
+- The 7 links live in the **staging database** only (page text is content, not code). A fresh Word
+  import of Kevin's file brings the `[Hyperlink …]` notes back as plain text — see Phase 8/9 for
+  how the text reaches production.
+- Kevin's notes say the 3 publications link to "its Resource Library page"; they point at the
+  full-text (`/read`) pages as planned here. Switching to the summary pages is a pick from the
+  same list — confirm with Kevin in Phase 8.
+- Fixed in passing: a blog post with no excerpt and no meta description left a Blade section open
+  (`blog-show.blade.php`); it now falls back to the layout's default description cleanly.
 
 **Done when:** every `[Hyperlink …]` note in Kevin's document is a working link.
 
