@@ -1,0 +1,165 @@
+# Agile Hardware Development page — phases and tasks (2026-12-22)
+
+Client: Kevin Thompson. Approved 2026-12-09. Estimate given: **12–14 working days**, including
+development, testing, deployment and one round of revisions.
+
+Brief: `AgileHardwareDevelopmentPages (1).docx` (project root).
+Branch: **`pre-main`** (client work). `new-design` is a separate redesign and stays untouched.
+
+## What Kevin asked for
+
+| # | Client request |
+|---|---|
+| R1 | Home page intro "Agile Hardware Development: An Adapted Approach", just before the client logos |
+| R2 | New Agile Hardware Development page with the full text of his document |
+| R3 | Menu link to the new page, just before Client List |
+| R4 | Edit the page in Admin by importing or pasting from Word |
+| R5 | Images and diagrams in the editor, including SVG |
+| R6 | Captions, alt text, image size and alignment |
+| R7 | Easy links to papers, case studies and other site pages |
+| R8 | One H1, then H2 and H3 headings |
+| R9 | SEO title, meta description, canonical URL, structured data like the Blog pages |
+| R10 | Page in the XML sitemap |
+| R11 | Links from the document: 3 publications, Resource Library, Consulting & Training, Schedule a Consultation (→ Contact page) |
+| R12 | Responsive design, testing, deployment, one round of revisions |
+
+---
+
+## Phase 1 — Setup (0.5 day)
+
+- [x] Fix staging so Word import works (add PHP zip extension to the app container).
+- [x] Fix staging admin login on kevin.devifyo.com (new cookie domain in the app container).
+- [x] Confirm the full test suite passes on `pre-main` (150/150; `tests/TestCase.php` now pins APP_ENV=testing).
+- [x] Copy the 3 publications from production to staging (2 entries imported 2026-12-22 from a
+      production `papers` export; backup of the old staging rows in `/root/two-papers-import/`).
+
+**Done when:** Admin login and Word import both work on staging.
+
+## Phase 2 — New page and menu link (R2, R3, R8) — 2 days
+
+- [ ] Create the database table for the page: title (H1), subtitle, body, SEO fields, published switch.
+- [ ] Create the page at `/agile-hardware-development`.
+- [ ] Design the page: header with the H1 title and subtitle, body text, lists, tables, buttons.
+- [ ] Make it look right on desktop, tablet and mobile.
+- [ ] Add "Agile Hardware Development" to the top menu just before Client List.
+- [ ] Add the same link to the mobile menu and the footer.
+- [ ] Check the top menu still fits on one line with the extra item.
+- [ ] Make sure the page has exactly one H1 (the title). Any H1 inside the body becomes H2.
+
+**Done when:** the page opens from the menu and shows on all screen sizes.
+
+## Phase 3 — Admin editing with Word (R4, R8) — 2.5 days
+
+- [ ] Add "Agile Hardware Development" to the Admin menu.
+- [ ] Build the Admin screen with a **Content** tab: title (required), subtitle, full-text editor.
+- [ ] Add the **Import from Word** button to the editor (same as Resource Library and Blog).
+- [ ] Keep headings, lists, tables, bold/italic and links when importing or pasting from Word.
+- [ ] Clean Word clutter automatically on save.
+- [ ] Limit the heading menu to H2, H3 and H4, so the title stays the only H1.
+- [ ] Add a **Published** switch and a "View live page" link.
+- [ ] Warn before leaving with unsaved changes (SweetAlert, no browser pop-ups).
+
+**Done when:** Kevin can import his Word file, edit it, save it and see it live.
+
+## Phase 4 — Images and diagrams (R5, R6) — 2 days
+
+- [ ] Allow image upload in the editor: SVG, PNG, JPG, GIF, WebP.
+- [ ] Clean SVG files on upload so they cannot carry harmful scripts.
+- [ ] Add **captions** under images.
+- [ ] Add **alt text** for every image.
+- [ ] Add **width and height** controls.
+- [ ] Add **alignment**: left, centre, right, full width.
+- [ ] Style images, diagrams and captions on the public page, including on mobile.
+- [ ] Give the Resource Library and Blog editors the same image features.
+
+**Done when:** Kevin can insert an SVG diagram with a caption and alt text, resize it and align it.
+
+## Phase 5 — Links (R7, R11) — 1 day
+
+- [ ] Add a **link picker** to the editor listing site pages, Resource Library items (summary and
+      HTML versions) and blog posts.
+- [ ] Link the 3 publications to their HTML pages:
+  - Agile Processes for Hardware Development
+  - Eleven Lessons Learned about Agile Hardware Development
+  - Common Pathologies in Hardware Product Development: And What to Do About Them
+- [ ] Link "Explore Papers, Case Studies, and Presentations" to the Resource Library.
+- [ ] Link "Explore Consulting and Training Services" and "Learn More About Consulting and Training"
+      to the Consulting & Training page.
+- [ ] Make "Schedule a Consultation" a button that opens the Contact page.
+
+**Done when:** every `[Hyperlink …]` note in Kevin's document is a working link.
+
+## Phase 6 — Home page intro (R1) — 1 day
+
+- [ ] Add the "Agile Hardware Development: An Adapted Approach" section just before the client logos.
+- [ ] Use an H2 heading (the home page already has its H1).
+- [ ] Link "Resource Library" to the Resource Library page.
+- [ ] Link "My consulting approach" to the new Agile Hardware Development page.
+- [ ] Add a new tab in Admin → Welcome Page to edit the section and switch it on or off.
+
+**Done when:** the section shows on the home page and Kevin can edit it in Admin.
+
+## Phase 7 — SEO (R9, R10) — 1 day
+
+- [ ] Add an **SEO** tab in Admin: SEO title, meta description (with a Google preview), share image.
+- [ ] Page title and meta description in the page head.
+- [ ] Canonical URL.
+- [ ] Structured data like the Blog pages: author and publisher as Kevin, breadcrumbs, last updated date.
+- [ ] Add the page to the XML sitemap.
+- [ ] Add the page to llms.txt for AI search engines.
+- [ ] Update the project SEO notes (`seo.md`, `CLAUDE.md`).
+
+**Done when:** the page passes the Google rich results test and appears in the sitemap.
+
+## Phase 8 — Load content and test (R12) — 2 days
+
+- [ ] Import Kevin's document through the new Admin screen.
+- [ ] Check every heading level matches his document (H1, H2, H3).
+- [ ] Write automated tests: page loads, one H1, SEO tags, structured data, sitemap, menu order,
+      home intro, Admin save, SVG cleaning, image upload.
+- [ ] Test in a browser: Word import with a PNG and an SVG diagram, captions, alignment, mobile.
+- [ ] Compare SEO before and after on the home page and existing pages (nothing else should change).
+- [ ] Run the full test suite and the CLAUDE.md pre-release checks.
+
+**Done when:** all tests pass and the page is ready for Kevin.
+
+## Phase 9 — Kevin's review, revisions and deploy (R12) — 2 days
+
+- [ ] Send Kevin the staging link and a short how-to (Word import, diagrams, captions, links).
+- [ ] Make one round of changes from his feedback.
+- [ ] Merge `pre-main` into `main`.
+- [ ] On production (`srv1635870`, `/var/www/kelvin`, native PHP, no Docker):
+  - [ ] **PHP zip extension:** `php -m | grep -i zip`. If missing: `apt install php8.3-zip`
+        (match `php -v`), then restart php-fpm. Import from Word does not work without it.
+  - [ ] `git pull` on `main`; `composer install --no-dev -o` if `composer.lock` changed.
+  - [ ] `php artisan migrate --force`
+  - [ ] `php artisan seo:generate`
+  - [ ] `php artisan optimize:clear`
+  - [ ] TinyMCE account: `kevinthompsonphd.com` is in Approved Domains.
+  - [ ] Admin login and Import from Word work on production.
+- [ ] Check the live page, the menu, the home intro and the sitemap on kevinthompsonphd.com.
+- [ ] Ask Kevin to re-submit the sitemap in Google Search Console.
+
+**Done when:** everything is live on kevinthompsonphd.com.
+
+---
+
+## Schedule
+
+| Phase | Work | Days |
+|---|---|---|
+| 1 | Setup | 0.5 |
+| 2 | New page and menu link | 2 |
+| 3 | Admin editing with Word | 2.5 |
+| 4 | Images and diagrams | 2 |
+| 5 | Links | 1 |
+| 6 | Home page intro | 1 |
+| 7 | SEO | 1 |
+| 8 | Load content and test | 2 |
+| 9 | Review, revisions and deploy | 2 |
+| | **Total** | **14** |
+
+## Open items
+
+- ~~Approval to rebuild the staging app container (Phase 1).~~ Done 2026-12-22.
+- Production content: Kevin imports the document in production Admin, or the staging copy ships as is.

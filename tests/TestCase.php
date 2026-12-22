@@ -41,6 +41,12 @@ abstract class TestCase extends BaseTestCase
         $app['config']->set('queue.default', 'sync');
         $app['config']->set('mail.default', 'array');
 
+        // Docker sets APP_ENV=local as a real env var too, so the app would think it
+        // is not under test — CSRF checks then reject every POST in a feature test
+        // with 419. Pin the environment so runningUnitTests() is true.
+        $app['env'] = 'testing';
+        $app['config']->set('app.env', 'testing');
+
         return $app;
     }
 }
