@@ -218,16 +218,40 @@ Notes:
 
 ## Phase 8 — Load content and test (R12) — 2 days
 
-- [ ] Import Kevin's document through the new Admin screen.
-- [ ] Check every heading level matches his document (H1, H2, H3).
-- [ ] Write automated tests: page loads, one H1, SEO tags, structured data, sitemap, menu order,
+- [x] Import Kevin's document through the new Admin screen.
+- [x] Check every heading level matches his document (H1, H2, H3).
+- [x] Write automated tests: page loads, one H1, SEO tags, structured data, sitemap, menu order,
       home intro, Admin save, SVG cleaning, image upload.
-- [ ] Test in a browser: Word import with a PNG and an SVG diagram, captions, alignment, mobile.
-- [ ] Compare SEO before and after on the home page and existing pages (nothing else should change).
-- [ ] Run the full test suite and the CLAUDE.md pre-release checks.
+- [x] Test in a browser: Word import with a PNG and an SVG diagram, captions, alignment, mobile.
+- [x] Compare SEO before and after on the home page and existing pages (nothing else should change).
+- [x] Run the full test suite and the CLAUDE.md pre-release checks.
 
-- [ ] Make the **client guide PDF** for Kevin (marked screenshots, see "Client guide" at the end of
+- [x] Make the **client guide PDF** for Kevin (marked screenshots, see "Client guide" at the end of
       this file) and give it to Sunil to hand over.
+
+
+**Done 2026-12-22.** Results:
+- **Content:** a fresh import of Kevin's Word file through the admin gives exactly the live staging
+  text — 5 sections (H2), 16 subsections (H3), all 114 paragraphs, 7 links, the consultation button,
+  no `[Hyperlink …]` text left. The shipped copy in `database/content/` produces the same text, so
+  nothing needed refreshing.
+- **Nested Consulting bullets:** they are nested in Kevin's Word file itself (list level 2 under
+  "Agile transformation planning and implementation") and read sensibly that way, so the page
+  follows his document. Ask Kevin in Phase 9 whether that is what he meant.
+- **Automated tests:** 228 passing; every item in the list above is covered (one H1, SEO tags,
+  structured data, sitemap / llms.txt, menu order, home intro, admin save, SVG cleaning, uploads).
+- **Browser:** Word import with a picture, table and link; SVG and PNG upload; caption, alignment,
+  size, alt text; saved page checked on desktop and phone — all pass on the final code. Test
+  pictures removed and Kevin's text restored afterwards.
+- **SEO before / after:** 20 existing URLs rendered with the code from before this project and with
+  the current code on the same data. Title, description, canonical, robots, Open Graph, JSON-LD
+  and headings are identical everywhere; the only differences are the new menu / footer link and
+  the new H2 section on the home page.
+- **Pre-release checks:** one H1 on every main page, no hardcoded domains, committed sitemap valid.
+- **Client guide:** `tasks/client-guide/Agile-Hardware-Development-Page-Guide.pdf` (20 pages, 16
+  marked screenshots). Rebuild with `capture.py` (takes the screenshots from a running site) then
+  `build.py`; run both again on production after launch if Kevin wants his own domain in the
+  pictures.
 
 **Done when:** all tests pass and the page is ready for Kevin.
 
