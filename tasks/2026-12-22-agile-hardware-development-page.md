@@ -212,6 +212,9 @@ Notes:
 - [ ] Compare SEO before and after on the home page and existing pages (nothing else should change).
 - [ ] Run the full test suite and the CLAUDE.md pre-release checks.
 
+- [ ] Make the **client guide PDF** for Kevin (marked screenshots, see "Client guide" at the end of
+      this file) and give it to Sunil to hand over.
+
 **Done when:** all tests pass and the page is ready for Kevin.
 
 ## Phase 9 — Kevin's review, revisions and deploy (R12) — 2 days
@@ -266,11 +269,12 @@ Notes:
 
 ---
 
-## Client guide (PDF for Kevin, made after the last phase)
+## Client guide (PDF for Kevin, handed over when Phase 8 is completed)
 
 Sunil asked on 2026-12-22 for a PDF that shows Kevin where every new feature is, **with
 screenshots and a mark on each one** (box / arrow / number on the exact button, tab or field).
-Plain language, no technical terms. Keep this list current as phases finish — it is the
+Plain language, no technical terms. **Timing (Sunil, 2026-12-22): build it as the last step of
+Phase 8 and hand it to Kevin then**, with screenshots from staging. Keep this list current as phases finish — it is the
 contents page of that PDF.
 
 | # | Feature | Where Kevin finds it | Added in |
