@@ -35,6 +35,9 @@ Route::controller(PageController::class)->group(function () {
     // Full-text HTML version of a document resource (only when one has been written)
     Route::get('/agile-hardware-papers-and-presentations/{slug}/read', 'readPaper')->name('papers.read');
 
+    // Agile Hardware Development (single editable page; 404 until published)
+    Route::get('/agile-hardware-development', 'agileHardware')->name('agile-hardware');
+
     // Previous Clients showcase
     Route::get('/clients', 'clients')->name('clients');
 

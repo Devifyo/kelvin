@@ -103,6 +103,24 @@ class PageHeader extends Model
             ],
         ],
 
+        'agile-hardware' => [
+            'label'        => 'Agile Hardware Development',
+            'route'        => 'agile-hardware',
+            'kicker_class' => 'kicker',
+            'kicker_style' => null,
+            'has_subtitle' => true,
+            // Edited from the dedicated "Agile Hardware Development" admin module
+            // (with the page body and SEO), not the shared Page Headers screen —
+            // same arrangement as 'contact', so there is one editing surface.
+            'admin_hidden' => true,
+            'defaults'     => [
+                'kicker'        => 'My Consulting Approach',
+                'title_regular' => 'Agile Hardware',
+                'title_em'      => 'Development',
+                'subtitle'      => 'Applying Agile Principles and Scrum to the Realities of Hardware Engineering',
+            ],
+        ],
+
         'blog' => [
             'label'        => 'Agile Insights Blog',
             'route'        => 'blog',

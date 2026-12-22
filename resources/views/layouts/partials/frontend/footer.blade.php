@@ -10,6 +10,9 @@
     
     <nav class="footer-links">
         <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a>
+        @if(\App\Models\AgileHardwarePageContent::isPublished())
+        <a href="{{ route('agile-hardware') }}" class="{{ request()->routeIs('agile-hardware') ? 'active' : '' }}">Agile Hardware Development</a>
+        @endif
         <a href="{{ route('clients') }}" class="{{ request()->routeIs('clients') ? 'active' : '' }}">Client List</a>
         <a href="{{ route('services.training') }}" class="{{ request()->routeIs('services.training') ? 'active' : '' }}">Consulting & Training</a>
         

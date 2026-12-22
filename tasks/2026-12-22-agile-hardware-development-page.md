@@ -37,14 +37,34 @@ Branch: **`pre-main`** (client work). `new-design` is a separate redesign and st
 
 ## Phase 2 — New page and menu link (R2, R3, R8) — 2 days
 
-- [ ] Create the database table for the page: title (H1), subtitle, body, SEO fields, published switch.
-- [ ] Create the page at `/agile-hardware-development`.
-- [ ] Design the page: header with the H1 title and subtitle, body text, lists, tables, buttons.
-- [ ] Make it look right on desktop, tablet and mobile.
-- [ ] Add "Agile Hardware Development" to the top menu just before Client List.
-- [ ] Add the same link to the mobile menu and the footer.
-- [ ] Check the top menu still fits on one line with the extra item.
-- [ ] Make sure the page has exactly one H1 (the title). Any H1 inside the body becomes H2.
+- [x] Create the database table for the page: body, SEO fields, share image, published switch
+      (`agile_hardware_page_contents`, single row, starts unpublished).
+      The hero (kicker, H1 title, subtitle) is stored in `page_headers` under `agile-hardware`,
+      like the Contact page, and will be edited from the page's own Admin screen (Phase 3).
+- [x] Create the page at `/agile-hardware-development` (route `agile-hardware`). Visitors get a 404
+      until it is published; signed-in admins see a draft preview marked noindex.
+- [x] Design the page: hero, author line, body text, lists, tables, `content-button` style for
+      buttons, author box, reading progress bar, and an "On this page" list built from the H2s
+      (sticky sidebar on wide screens, collapsible box on tablets and phones).
+- [x] Make it look right on desktop, tablet and mobile (checked at 390, 820, 1101–1920px; no
+      horizontal scrolling).
+- [x] Add "Agile Hardware Development" to the top menu just before Client List (only shown once
+      the page is published).
+- [x] Add the same link to the mobile menu and the footer.
+- [x] Check the top menu still fits on one line: full label from 1300px, "Agile Hardware" from
+      1161–1299px, burger menu at 1160px and below (was 1100px). `main.css` now has a version
+      parameter so browsers pick up the change.
+- [x] Make sure the page has exactly one H1 (the title). Any H1 inside the body becomes H2.
+- [x] Tests: `tests/Feature/AgileHardwarePageTest.php` (18 tests). Full suite 168/168.
+
+Notes for later phases:
+- Phase 3: Word import shifts headings down one level (Word H1→H2, H2→H3). For this page Kevin's
+  Word H2 sections must stay H2, so the page's editor needs to keep his levels.
+- Phase 8: in Kevin's document the last five Consulting bullets are nested under "Agile
+  transformation planning and implementation" (a missing line break in the Word file). Fix the
+  content or confirm with Kevin.
+- Staging has Kevin's text loaded and the page published, for review. Production starts
+  unpublished.
 
 **Done when:** the page opens from the menu and shows on all screen sizes.
 

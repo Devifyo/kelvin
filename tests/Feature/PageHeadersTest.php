@@ -54,6 +54,9 @@ class PageHeadersTest extends TestCase
 
     public function test_every_public_page_renders_exactly_one_h1(): void
     {
+        // Agile Hardware Development 404s until published.
+        \App\Models\AgileHardwarePageContent::current()->update(['is_published' => true]);
+
         foreach (PageHeader::PAGES as $pageKey => $config) {
             $html = $this->get(route($config['route']))->assertOk()->getContent();
 

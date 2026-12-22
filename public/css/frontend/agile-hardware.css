@@ -1,0 +1,267 @@
+/* ─────────────────────────────────────────
+   AGILE HARDWARE DEVELOPMENT PAGE
+   Loaded after blog-view.css (body typography, tables, lists, author box)
+   and paper-read.css (Word-import fixes). Only page-specific rules here.
+───────────────────────────────────────── */
+
+/* Hero — same look as the other main pages (papers.css) */
+.page-header {
+    background: var(--slate);
+    padding: 11rem 4.5rem 7.5rem;
+    position: relative;
+    overflow: hidden;
+}
+.page-header::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 80% at 50% 100%, rgba(47,66,89,.6) 0%, transparent 70%);
+    z-index: 0;
+}
+.page-header .header-content {
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    display: block;
+}
+.page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.6rem, 5vw, 4.5rem);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+.page-title em { font-style: italic; color: var(--copper3); }
+.page-subtitle {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    font-size: 1.1rem;
+    color: rgba(250,247,242,.82);
+    max-width: 720px;
+    line-height: 1.8;
+    font-weight: 300;
+    margin: 0 auto;
+}
+.kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--copper2);
+    margin-bottom: 1.1rem;
+}
+.kicker::before, .kicker::after { content: ''; width: 24px; height: 1px; background: var(--copper2); }
+
+/* Admin-only draft notice */
+.ahd-draft-banner {
+    position: relative;
+    z-index: 5;
+    margin-top: 5.5rem;
+    background: #fff4e0;
+    border-bottom: 1px solid #edb97a;
+    color: #6b4415;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: .9rem;
+    text-align: center;
+    padding: .8rem 1.5rem;
+}
+.ahd-draft-banner + .page-header { padding-top: 5rem; }
+
+/* ─────────────────────────────────────────
+   LAYOUT: article card, plus a sticky "On this page" list on wide screens
+───────────────────────────────────────── */
+.ahd-section {
+    background: var(--ivory);
+    padding: 0 2rem 7rem;
+    position: relative;
+}
+.ahd-layout {
+    max-width: 820px;
+    margin: 0 auto;
+    position: relative;
+    top: -4rem;
+}
+.ahd-layout.has-toc {
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 820px);
+    gap: 3rem;
+    justify-content: center;
+    align-items: start;
+}
+
+.ahd-article {
+    background: var(--white);
+    border: 1px solid var(--ivory3);
+    box-shadow: 0 20px 40px rgba(26,35,50,.04);
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+}
+.ahd-article::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0;
+    height: 4px; background: linear-gradient(90deg, var(--copper), var(--copper2));
+}
+.ahd-article-body { padding: 3.5rem 4rem 4rem; }
+
+/* Author line */
+.ahd-meta {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding-bottom: 1.75rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--ivory3);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.ahd-meta-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--copper); }
+.ahd-meta strong { display: block; color: var(--slate); font-size: .95rem; }
+.ahd-meta span { display: block; color: var(--a11y-muted, #5e7080); font-size: .82rem; margin-top: .1rem; }
+
+/* The page opens with plain paragraphs, not a single lead — don't separate
+   the first one off the way the blog does. */
+.ahd-article .rich-content > p:first-of-type {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 1.75rem;
+}
+.ahd-article .rich-content > h2:first-child { margin-top: 0; }
+
+/* Copper accent on section headings */
+.ahd-article .rich-content h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.2;
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin: 4rem 0 1.25rem;
+    position: relative;
+    padding-top: 1.5rem;
+}
+.ahd-article .rich-content h2::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 48px; height: 2px; background: var(--copper);
+}
+.ahd-article .rich-content h3 { font-size: 1.15rem; margin-top: 2.5rem; }
+.ahd-article .rich-content h4 {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1rem;
+    color: var(--slate);
+}
+
+/* Buttons inside the page text: a link with class "content-button"
+   (e.g. "Schedule a Consultation"). */
+.rich-content a.content-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    background: var(--copper);
+    color: var(--white);
+    text-decoration: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 1rem 1.9rem;
+    border-radius: 2px;
+    transition: background .2s, transform .2s;
+}
+.rich-content a.content-button:hover { background: var(--slate); color: var(--white); transform: translateY(-1px); }
+.rich-content a.content-button::after { content: '\2192'; font-size: 1rem; letter-spacing: 0; }
+.rich-content p:has(> a.content-button:only-child) { margin: 2.5rem 0; }
+
+/* Author box at the end */
+.ahd-bio { margin-top: 4rem; }
+.ahd-bio-name {
+    font-family: -apple-system, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--slate);
+    margin-bottom: .5rem;
+}
+.ahd-empty { color: var(--a11y-muted, #5e7080); font-style: italic; }
+
+/* ─────────────────────────────────────────
+   "ON THIS PAGE"
+───────────────────────────────────────── */
+.ahd-toc-side {
+    position: sticky;
+    top: 7rem;
+    margin-top: 6rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.ahd-toc-title,
+.ahd-toc-inline summary {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--a11y-copper, #935a1e);
+    margin-bottom: 1rem;
+}
+.ahd-toc-list { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--ivory3); }
+.ahd-toc-list li { margin: 0; }
+.ahd-toc-list a {
+    display: block;
+    padding: .55rem 0 .55rem 1.1rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--a11y-muted, #5e7080);
+    font-size: .88rem;
+    line-height: 1.45;
+    text-decoration: none;
+    transition: color .2s, border-color .2s;
+}
+.ahd-toc-list a:hover { color: var(--slate); }
+.ahd-toc-list a.active { color: var(--slate); font-weight: 600; border-left-color: var(--copper); }
+
+/* Collapsible list for tablets and phones */
+.ahd-toc-inline {
+    display: none;
+    background: var(--ivory);
+    border: 1px solid var(--ivory3);
+    padding: 1rem 1.25rem;
+    margin-bottom: 2.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.ahd-toc-inline summary { cursor: pointer; margin: 0; list-style-position: inside; }
+.ahd-toc-inline[open] summary { margin-bottom: .75rem; }
+
+/* ─────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────── */
+@media (max-width: 1100px) {
+    .ahd-layout.has-toc { display: block; max-width: 820px; }
+    .ahd-toc-side { display: none; }
+    .ahd-toc-inline { display: block; }
+}
+@media (max-width: 900px) {
+    .page-header { padding: 9rem 2.5rem 6rem; }
+    .ahd-section { padding: 0 1.5rem 5rem; }
+    .ahd-layout { top: -2.5rem; }
+    .ahd-article-body { padding: 2.5rem 1.75rem 3rem; }
+    .ahd-article .rich-content h2 { font-size: 1.8rem; margin-top: 3rem; }
+}
+@media (max-width: 576px) {
+    .page-header { padding: 7rem 1.25rem 4.5rem; }
+    .page-subtitle { font-size: .98rem; line-height: 1.7; }
+    .kicker { font-size: .6rem; letter-spacing: .25em; }
+    .ahd-section { padding: 0 .75rem 4rem; }
+    .ahd-article-body { padding: 2rem 1.25rem 2.5rem; }
+    .ahd-article .rich-content { font-size: 1.02rem; }
+    .ahd-article .rich-content h2 { font-size: 1.6rem; }
+    .rich-content a.content-button { width: 100%; justify-content: center; }
+}
+@media print {
+    .ahd-toc-side, .ahd-toc-inline, .reading-progress-container { display: none; }
+    .ahd-layout.has-toc { display: block; }
+}

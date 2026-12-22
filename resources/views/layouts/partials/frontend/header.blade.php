@@ -23,10 +23,16 @@
             || request()->routeIs('podcasts-webinars')
             || request()->routeIs('blog*')
             || request()->routeIs('faq');
+        // Agile Hardware Development appears only once it is published, so the
+        // menu never links to a page that 404s for visitors.
+        $__ahdLive = \App\Models\AgileHardwarePageContent::isPublished();
     @endphp
     <div class="nav-menu">
         <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
         <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a>
+        @if($__ahdLive)
+        <a href="{{ route('agile-hardware') }}" class="{{ request()->routeIs('agile-hardware') ? 'active' : '' }}" aria-label="Agile Hardware Development">Agile Hardware<span class="nav-long"> Development</span></a>
+        @endif
         <a href="{{ route('clients') }}" class="{{ request()->routeIs('clients') ? 'active' : '' }}">Client List</a>
         <a href="{{ route('services.training') }}" class="{{ request()->routeIs('services.training') || request()->routeIs('training') ? 'active' : '' }}">Consulting & Training</a>
 
@@ -59,6 +65,11 @@
     <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}" onclick="closeDrawer()">About</a>
     <div class="drawer-line"></div>
     
+    @if($__ahdLive)
+    <a href="{{ route('agile-hardware') }}" class="{{ request()->routeIs('agile-hardware') ? 'active' : '' }}" onclick="closeDrawer()">Agile Hardware Development</a>
+    <div class="drawer-line"></div>
+
+    @endif
     <a href="{{ route('clients') }}" class="{{ request()->routeIs('clients') ? 'active' : '' }}" onclick="closeDrawer()">Client List</a>
     <div class="drawer-line"></div>
     

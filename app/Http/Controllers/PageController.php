@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AboutPageContent;
+use App\Models\AgileHardwarePageContent;
 use App\Models\PrivacyPageContent;
 use App\Models\TermsPageContent;
 use App\Models\WelcomePageContent;
@@ -43,6 +44,20 @@ class PageController extends Controller
         }
 
         return view('landing-pages.clients', compact('clients', 'search'));
+    }
+
+    /**
+     * Agile Hardware Development. Visitors get a 404 until the page is
+     * published; signed-in admins can preview the draft (marked noindex).
+     */
+    public function agileHardware(Request $request)
+    {
+        $page = AgileHardwarePageContent::current();
+
+        $isPreview = ! $page->is_published;
+        abort_if($isPreview && ! $request->user()?->hasRole(config('roles.admin')), 404);
+
+        return view('landing-pages.agile-hardware', compact('page', 'isPreview'));
     }
 
     public function about()
