@@ -193,7 +193,7 @@ class AgileHardwarePageTest extends TestCase
         $this->page();
 
         $this->get('/agile-hardware-development')
-            ->assertSee('<title>Agile Hardware Development: Applying Scrum to Hardware Engineering', false)
+            ->assertSee('<title>Agile Hardware Development | Kevin Thompson, Ph.D.</title>', false)
             ->assertSee('How Dr. Kevin Thompson adapts Agile principles', false);
     }
 

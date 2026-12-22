@@ -7,7 +7,10 @@ use App\Models\PageHeader;
 use App\Support\HeadingNormalizer;
 use App\Support\WordHtmlCleaner;
 use Livewire\Attributes\Layout;
+use App\Services\ImageOptimizer;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * Admin → Agile Hardware Development: the one place the
@@ -17,12 +20,16 @@ use Livewire\Component;
  *     'agile-hardware' (hidden from the shared Page Headers screen).
  *   • Page Text   — the body, imported from Word or pasted; Word clutter is
  *     cleaned and headings are put in order (highest = H2) on save.
+ *   • SEO         — title and description for Google, and the picture
+ *     shown when the page is shared; each falls back to a sensible default.
  *   • Published   — switched on/off immediately; until published the page
  *     404s for visitors and the menu link is hidden.
  */
 #[Layout('layouts.admin', ['title' => 'Agile Hardware Development'])]
 class AgileHardwarePage extends Component
 {
+    use WithFileUploads;
+
     private const HEADER_KEY = AgileHardwarePageContent::HEADER_KEY;
 
     // Page header (PageHeader 'agile-hardware')
@@ -36,6 +43,15 @@ class AgileHardwarePage extends Component
 
     // Page text
     public $body;
+
+    // SEO
+    public $meta_title;
+
+    public $meta_description;
+
+    public $og_image;      // stored path on the public disk
+
+    public $og_upload;     // newly chosen file, stored on save
 
     // State shown in the status bar (saved values, not form input)
     public bool $is_published = false;
@@ -52,6 +68,9 @@ class AgileHardwarePage extends Component
 
         $page = AgileHardwarePageContent::current();
         $this->body = $page->body;
+        $this->meta_title = $page->meta_title;
+        $this->meta_description = $page->meta_description;
+        $this->og_image = $page->og_image;
         $this->syncStatus($page);
     }
 
@@ -63,6 +82,9 @@ class AgileHardwarePage extends Component
             'hero_title_em' => 'nullable|string|max:120',
             'hero_subtitle' => 'nullable|string|max:500',
             'body'          => 'nullable|string|max:2000000',
+            'meta_title'       => 'nullable|string|max:120',
+            'meta_description' => 'nullable|string|max:320',
+            'og_upload'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ];
     }
 
@@ -70,6 +92,9 @@ class AgileHardwarePage extends Component
     {
         return [
             'hero_title.required' => 'The page title is required — every page needs an H1.',
+            'og_upload.image'     => 'The share image must be a JPG, PNG or WebP picture.',
+            'og_upload.mimes'     => 'The share image must be a JPG, PNG or WebP picture.',
+            'og_upload.max'       => 'The share image is too large — the limit is 4 MB.',
         ];
     }
 
@@ -93,8 +118,26 @@ class AgileHardwarePage extends Component
             'subtitle'      => $this->hero_subtitle,
         ]);
 
+        // A newly chosen share image replaces the old file.
+        if ($this->og_upload) {
+            $old  = $this->og_image;
+            $path = $this->og_upload->store('agile-hardware', 'public');
+            ImageOptimizer::optimize($path, 1200, 85);
+            if ($old && $old !== $path) {
+                Storage::disk('public')->delete($old);
+            }
+            $this->og_image  = $path;
+            $this->og_upload = null;
+        }
+
         $page->body = $body;
+        $page->meta_title = $this->blankToNull($this->meta_title);
+        $page->meta_description = $this->blankToNull($this->meta_description);
+        $page->og_image = $this->og_image;
         $page->save();
+
+        $this->meta_title = $page->meta_title;
+        $this->meta_description = $page->meta_description;
 
         // Show the cleaned text in the editor, and clear "unsaved changes".
         $this->body = $body;
@@ -123,6 +166,42 @@ class AgileHardwarePage extends Component
             : 'Unpublished — the page is hidden from visitors and the menu.', type: 'success');
     }
 
+    /**
+     * Check a chosen share image straight away. A file that is not a picture
+     * is dropped (keeping the message), so it can neither be previewed nor saved.
+     */
+    public function updatedOgUpload(): void
+    {
+        try {
+            $this->validateOnly('og_upload');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->og_upload = null;
+
+            throw $e;
+        }
+    }
+
+    /** Remove the share image now; the page goes back to the site's default picture. */
+    public function removeShareImage(): void
+    {
+        $this->og_upload = null;
+        $this->resetValidation('og_upload');
+
+        if (! $this->og_image) {
+            return;
+        }
+
+        Storage::disk('public')->delete($this->og_image);
+        $this->og_image = null;
+
+        $page = AgileHardwarePageContent::current();
+        $page->og_image = null;
+        $page->save();
+        $this->syncStatus($page);
+
+        $this->dispatch('notify', message: 'Share image removed — the site default picture is used.', type: 'success');
+    }
+
     /** Restore the header to its original wording (does not touch the page text). */
     public function resetHeader(): void
     {
@@ -147,6 +226,14 @@ class AgileHardwarePage extends Component
         $html = \App\Support\HyperlinkNoteLinker::apply($html);
 
         return $this->hasText($html) ? $html : null;
+    }
+
+    /** Single-line, trimmed text; null when nothing is left (the default then applies). */
+    private function blankToNull(?string $value): ?string
+    {
+        $value = trim(preg_replace('/\s+/u', ' ', (string) $value));
+
+        return $value === '' ? null : $value;
     }
 
     private function hasText(?string $html): bool

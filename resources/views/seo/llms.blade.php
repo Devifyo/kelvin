@@ -6,6 +6,9 @@
 
 - [Home]({{ url('/') }}): Agile hardware development consulting and training by Dr. Kevin Thompson
 - [About Kevin Thompson]({{ url('/about-kevin-thompson') }}): Biography, credentials, and expertise of Dr. Kevin Thompson Ph.D.
+@if(!empty($agileHardware))
+- [{{ $agileHardware['title'] }}]({{ $agileHardware['url'] }}): {!! $agileHardware['description'] !!}
+@endif
 - [Agile Consulting Services]({{ url('/agile-consulting-services') }}): Hands-on agile coaching and consulting for hardware teams
 - [Agile Training Classes]({{ url('/agile-training-classes') }}): Certified agile training courses for hardware engineers
 - [Resource Library]({{ url('/agile-hardware-papers-and-presentations') }}): White papers, case studies, conference presentations, and books on agile hardware development — each resource has its own page with a summary and a link to the full document, and many papers can also be read in full as a web page

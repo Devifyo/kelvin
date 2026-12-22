@@ -4,15 +4,34 @@
      are edited in Admin. The layout owns <title>, canonical and the meta tags;
      this view only sets the sections. Hero = <x-page-header> (the page's only
      H1); body headings start at H2. All text is server-rendered. --}}
-@section('title', $page->meta_title ?: 'Agile Hardware Development: Applying Scrum to Hardware Engineering')
-@section('meta_description', $page->meta_description ?: 'How Dr. Kevin Thompson adapts Agile principles and the Scrum framework to hardware engineering: long lead times, specialized disciplines, integration risk and release planning.')
-@section('meta_keywords', $page->meta_keywords ?: 'agile hardware development, scrum for hardware, agile hardware consulting, hardware product development, Kevin Thompson')
-@if($page->og_image)
-    @section('og_image', \Illuminate\Support\Facades\Storage::url($page->og_image))
+@section('title', $page->seoTitle())
+@section('meta_description', $page->seoDescription())
+@section('meta_keywords', $page->seoKeywords())
+@section('og_type', 'article')
+@if($page->og_image_url)
+    @section('og_image', $page->og_image_url)
+    @section('og_image_alt', $page->headerTitle())
 @endif
 @if($isPreview)
     @section('meta_robots', 'noindex, nofollow')
 @endif
+
+{{-- Article Open Graph tags + breadcrumb structured data (head), as on the blog pages --}}
+@push('schema')
+    @if($page->updated_at)<meta property="article:modified_time" content="{{ $page->updated_at->toIso8601String() }}">@endif
+    <meta property="article:author" content="Dr. Kevin Thompson">
+    @php
+        $_crumbs = json_encode([
+            '@context' => 'https://schema.org',
+            '@type'    => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $page->headerTitle(), 'item' => route('agile-hardware')],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+    @endphp
+    <script type="application/ld+json">{!! $_crumbs !!}</script>
+@endpush
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/frontend/blog-view.css') }}?v={{ @filemtime(public_path('css/frontend/blog-view.css')) }}">
@@ -101,6 +120,28 @@
 @endsection
 
 @push('scripts')
+{{-- Page-level JSON-LD: Article, like the blog pages — author/publisher referenced by @id from the layout graph --}}
+@php
+    $_articleJsonLd = json_encode(array_filter([
+        '@context'         => 'https://schema.org',
+        '@type'            => 'Article',
+        'mainEntityOfPage' => route('agile-hardware'),
+        'url'              => route('agile-hardware'),
+        'headline'         => $page->schemaHeadline(),
+        'description'      => $page->seoDescription(),
+        'image'            => $page->og_image_url,
+        'datePublished'    => optional($page->created_at)->toAtomString(),
+        'dateModified'     => optional($page->updated_at)->toAtomString(),
+        'author'           => ['@id' => url('/') . '/#person'],
+        'publisher'        => ['@id' => url('/') . '/#organization'],
+        'articleSection'   => 'Agile Hardware Development',
+        'keywords'         => $page->seoKeywords(),
+        'wordCount'        => $page->word_count,
+        'inLanguage'       => 'en-US',
+    ], fn ($v) => $v !== null && $v !== ''), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG);
+@endphp
+<script type="application/ld+json">{!! $_articleJsonLd !!}</script>
+
 <script>
 (function () {
     // Reading progress bar

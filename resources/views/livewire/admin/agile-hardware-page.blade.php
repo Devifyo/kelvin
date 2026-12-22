@@ -28,6 +28,27 @@
                     });
                 },
 
+                // ── SEO tab: what the page falls back to when a field is empty ──
+                defaultSeoTitle() {
+                    const title = this.pageTitle() || 'Agile Hardware Development';
+                    const brand = @js(\App\Models\AgileHardwarePageContent::SEO_TITLE_BRAND);
+                    return (title + brand).length <= 60 ? title + brand : title;
+                },
+                seoTitle() { return (this.$wire.meta_title || '').trim() || this.defaultSeoTitle(); },
+                seoDescription() { return (this.$wire.meta_description || '').trim() || @js(\App\Models\AgileHardwarePageContent::DEFAULT_SEO_DESCRIPTION); },
+                clip(text, max) { return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text; },
+
+                confirmRemoveShareImage() {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Remove the share image?',
+                        text: 'The page will use the site\'s standard picture when its link is shared.',
+                        showCancelButton: true,
+                        confirmButtonText: 'Remove',
+                        confirmButtonColor: '#ef4444',
+                    }).then((r) => { if (r.isConfirmed) this.$wire.removeShareImage(); });
+                },
+
                 pageTitle() {
                     return ((this.$wire.hero_title || '') + ' ' + (this.$wire.hero_title_em || '')).trim();
                 },
@@ -212,6 +233,29 @@
         .ahp-preview-title { font-family: 'Cormorant Garamond', serif; font-size: 2.3rem; font-weight: 300; color: #fff; line-height: 1.1; }
         .ahp-preview-title em { color: #edb97a; }
         .ahp-preview-sub { font-size: .9rem; color: rgba(250,247,242,.8); margin-top: .8rem; line-height: 1.6; }
+        /* SEO tab */
+        .ahp-count { float: right; font-size: .7rem; font-weight: 600; color: var(--muted); letter-spacing: 0; text-transform: none; }
+        .ahp-count.over { color: #c2410c; }
+        .ahp-serp { border: 1px solid var(--ivory3); border-radius: 10px; background: #fff; padding: 1.1rem 1.25rem 1.2rem; margin-bottom: 1.5rem; font-family: Arial, sans-serif; }
+        .ahp-serp-tag { font-family: inherit; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: .8rem; }
+        .ahp-serp-site { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; }
+        .ahp-serp-icon { width: 26px; height: 26px; border-radius: 50%; background: var(--slate); color: var(--copper3); font-size: .6rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+        .ahp-serp-name { font-size: .82rem; color: #202124; line-height: 1.25; }
+        .ahp-serp-url { font-size: .72rem; color: #4d5156; line-height: 1.25; word-break: break-all; }
+        .ahp-serp-title { font-size: 1.22rem; line-height: 1.3; color: #1a0dab; margin-bottom: .25rem; word-break: break-word; }
+        .ahp-serp-desc { font-size: .85rem; line-height: 1.55; color: #4d5156; word-break: break-word; }
+        .ahp-serp-note { font-size: .72rem; color: var(--muted); margin-top: .8rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .ahp-share { display: flex; gap: 1.1rem; align-items: flex-start; flex-wrap: wrap; }
+        .ahp-share-thumb { width: 240px; aspect-ratio: 1200 / 630; border: 1px solid var(--ivory3); border-radius: 8px; background: var(--ivory) center / cover no-repeat; display: flex; align-items: center; justify-content: center; text-align: center; font-size: .72rem; color: var(--muted); padding: .5rem; flex: none; overflow: hidden; }
+        .ahp-share-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .ahp-share-side { flex: 1; min-width: 220px; }
+        .ahp-file-btn { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--copper); color: var(--copper); background: #fff; border-radius: 8px; padding: .55rem .95rem; font-size: .78rem; font-weight: 700; cursor: pointer; }
+        .ahp-file-btn:hover { background: var(--ivory); }
+        .ahp-file-btn input { display: none; }
+        .ahp-file-btn svg { width: 14px; height: 14px; }
+        .ahp-danger-link { background: none; border: 0; color: #ef4444; font-size: .78rem; font-weight: 700; cursor: pointer; padding: 0; margin-left: .9rem; }
+        .ahp-danger-link:hover { text-decoration: underline; }
+
         .ahp-link-btn { background: none; border: 0; color: var(--copper); font-size: .78rem; font-weight: 700; cursor: pointer; padding: 0; }
         .ahp-link-btn:hover { text-decoration: underline; }
 
@@ -281,6 +325,11 @@
                 Page Text
                 @error('body')<span class="ahp-tab-error" title="Needs attention"></span>@enderror
             </button>
+            <button type="button" role="tab" class="ahp-tab" :class="{ active: tab === 'seo' }" @click="tab = 'seo'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                SEO
+                @if($errors->hasAny(['meta_title','meta_description','og_upload']))<span class="ahp-tab-error" title="Needs attention"></span>@endif
+            </button>
         </div>
 
         <div class="ahp-body">
@@ -346,6 +395,79 @@
                         (left, centre, right, full width), add a caption, or set its alt text and size. Drag a corner to resize. Pictures outlined in red still need alt text.
                         <br><strong>Links:</strong> select the words, click the link button, and choose the page from <strong>Link list</strong> (site pages, Resource Library items and their full-text versions, blog posts).
                         To make a link a button, such as "Schedule a Consultation", set <strong>Class</strong> to Button.
+                    </div>
+                </div>
+            </div>
+
+            {{-- ══════════ SEO ══════════ --}}
+            <div x-show="tab === 'seo'" x-cloak data-tab="seo">
+                <p class="ahp-intro">
+                    How this page appears in Google and when its link is shared. All three fields are optional:
+                    left empty, the page uses its title, a ready-made description and the site's standard picture.
+                </p>
+
+                <div class="ahp-serp" aria-hidden="true">
+                    <div class="ahp-serp-tag">Google preview</div>
+                    <div class="ahp-serp-site">
+                        <div class="ahp-serp-icon">KT</div>
+                        <div>
+                            <div class="ahp-serp-name">{{ config('app.name') }}</div>
+                            <div class="ahp-serp-url">{{ request()->getSchemeAndHttpHost() }} › {{ ltrim(route('agile-hardware', [], false), '/') }}</div>
+                        </div>
+                    </div>
+                    <div class="ahp-serp-title" x-text="clip(seoTitle(), 60)"></div>
+                    <div class="ahp-serp-desc" x-text="clip(seoDescription(), 160)"></div>
+                    <div class="ahp-serp-note">An approximation — Google may shorten or rewrite what it shows.</div>
+                </div>
+
+                <div class="ahp-field">
+                    <label class="ahp-label" for="ahp-meta-title">
+                        SEO title <span class="opt">(optional)</span>
+                        <span class="ahp-count" :class="{ over: ($wire.meta_title || '').length > 60 }" x-text="($wire.meta_title || '').length + ' / 60'"></span>
+                    </label>
+                    <input id="ahp-meta-title" type="text" wire:model="meta_title" class="ahp-input @error('meta_title') has-error @enderror" maxlength="120" :placeholder="defaultSeoTitle()">
+                    <div class="ahp-hint">The blue headline in Google and the text on the browser tab. Best kept under 60 characters — longer titles are cut off. Empty = the page title followed by your name.</div>
+                    @error('meta_title')<div class="ahp-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="ahp-field">
+                    <label class="ahp-label" for="ahp-meta-desc">
+                        Meta description <span class="opt">(optional)</span>
+                        <span class="ahp-count" :class="{ over: ($wire.meta_description || '').length > 160 }" x-text="($wire.meta_description || '').length + ' / 160'"></span>
+                    </label>
+                    <textarea id="ahp-meta-desc" wire:model="meta_description" class="ahp-input @error('meta_description') has-error @enderror" maxlength="320" style="min-height: 96px;" placeholder="{{ \App\Models\AgileHardwarePageContent::DEFAULT_SEO_DESCRIPTION }}"></textarea>
+                    <div class="ahp-hint">The grey text under the headline in Google. One or two sentences saying what the page offers; aim for 120–160 characters.</div>
+                    @error('meta_description')<div class="ahp-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="ahp-field" style="margin-bottom: 0;">
+                    <label class="ahp-label">Share image <span class="opt">(optional)</span></label>
+                    <div class="ahp-share">
+                        <div class="ahp-share-thumb">
+                            @if($og_upload && ! $errors->has('og_upload'))
+                                <img src="{{ $og_upload->temporaryUrl() }}" alt="">
+                            @elseif($og_image)
+                                <img src="{{ \Illuminate\Support\Facades\Storage::url($og_image) }}" alt="">
+                            @else
+                                No image chosen — the site's standard picture is used.
+                            @endif
+                        </div>
+                        <div class="ahp-share-side">
+                            <label class="ahp-file-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span>{{ ($og_image || $og_upload) ? 'Choose another picture' : 'Choose a picture' }}</span>
+                                <input type="file" wire:model="og_upload" accept="image/jpeg,image/png,image/webp" @change="dirty = true">
+                            </label>
+                            @if($og_image || $og_upload)
+                                <button type="button" class="ahp-danger-link" @click="confirmRemoveShareImage()">Remove</button>
+                            @endif
+                            <div class="ahp-hint" wire:loading wire:target="og_upload">Uploading…</div>
+                            @if($og_upload && ! $errors->has('og_upload'))
+                                <div class="ahp-hint"><strong>New picture chosen</strong> — click Save changes to use it.</div>
+                            @endif
+                            <div class="ahp-hint">The picture shown when the page link is shared on LinkedIn, Facebook, X or in a message. JPG, PNG or WebP, up to 4 MB. A wide picture works best: 1200 × 630 pixels.</div>
+                            @error('og_upload')<div class="ahp-error">{{ $message }}</div>@enderror
+                        </div>
                     </div>
                 </div>
             </div>

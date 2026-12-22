@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AgileHardwarePageContent;
 use App\Models\AppSetting;
 use App\Models\Paper;
 use App\Models\Post;
@@ -62,6 +63,30 @@ class SeoGenerator
             }
         }
         unset($staticUrl);
+
+        // Agile Hardware Development page: listed only while it is published
+        // (unpublished it 404s), with its real last-modified date. Any copy an
+        // admin added to the static list is replaced by this entry.
+        $agilePage = AgileHardwarePageContent::current();
+        $agileLoc  = route('agile-hardware');
+        $urls = array_values(array_filter($urls, fn ($u) => rtrim($u['loc'], '/') !== $agileLoc));
+        if ($agilePage->exists && $agilePage->is_published) {
+            $entry = [
+                'loc'        => $agileLoc,
+                'lastmod'    => ($agilePage->updated_at ?? Carbon::now())->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority'   => '0.8',
+            ];
+            if ($agilePage->og_image_url) {
+                $entry['images'][] = [
+                    'loc'     => $agilePage->og_image_url,
+                    'title'   => $agilePage->headerTitle(),
+                    'caption' => $agilePage->seoDescription(),
+                ];
+            }
+            // After Home and About, where it sits in the site menu.
+            array_splice($urls, min(2, count($urls)), 0, [$entry]);
+        }
 
         if (AppSetting::get('seo_sitemap_blog', '1') === '1') {
             Post::where('status', 'published')
@@ -198,7 +223,13 @@ class SeoGenerator
             ->orderBy('sort_order')
             ->get(['id', 'title', 'slug', 'description', 'sub_category', 'category_id', 'resource_type', 'external_url', 'is_featured', 'html_content']);
 
-        $content = view('seo.llms', compact('appName', 'siteDesc', 'extra', 'posts', 'trainings', 'papers'))->render();
+        // Agile Hardware Development page, only while published.
+        $agilePage = AgileHardwarePageContent::current();
+        $agileHardware = ($agilePage->exists && $agilePage->is_published)
+            ? ['title' => $agilePage->headerTitle(), 'url' => route('agile-hardware'), 'description' => $agilePage->seoDescription()]
+            : null;
+
+        $content = view('seo.llms', compact('appName', 'siteDesc', 'extra', 'posts', 'trainings', 'papers', 'agileHardware'))->render();
 
         static::write('llms.txt', $content);
     }

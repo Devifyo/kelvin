@@ -37,6 +37,63 @@ class AgileHardwarePageContent extends Model
         static::deleted(fn () => Cache::forget(self::PUBLISHED_CACHE_KEY));
     }
 
+    /* ── SEO ─────────────────────────────────────────────────────────────── */
+
+    public const SEO_TITLE_BRAND = ' | Kevin Thompson, Ph.D.';
+
+    public const DEFAULT_SEO_DESCRIPTION = 'How Dr. Kevin Thompson adapts Agile principles and the Scrum framework to hardware engineering: long lead times, specialized disciplines and integration risk.';
+
+    public const DEFAULT_SEO_KEYWORDS = 'agile hardware development, scrum for hardware, agile hardware consulting, hardware product development, Kevin Thompson';
+
+    /** The page's H1 as plain text, e.g. "Agile Hardware Development". */
+    public function headerTitle(): string
+    {
+        $header = PageHeader::for(self::HEADER_KEY);
+
+        return trim($header->title_regular . ' ' . $header->title_em) ?: 'Agile Hardware Development';
+    }
+
+    /** <title>: the admin's SEO title, else the page title with the brand (dropped if it would overflow). */
+    public function seoTitle(): string
+    {
+        if (filled($this->meta_title)) {
+            return trim($this->meta_title);
+        }
+
+        $title = $this->headerTitle();
+
+        return mb_strlen($title . self::SEO_TITLE_BRAND) <= 60 ? $title . self::SEO_TITLE_BRAND : $title;
+    }
+
+    public function seoDescription(): string
+    {
+        return filled($this->meta_description) ? trim($this->meta_description) : self::DEFAULT_SEO_DESCRIPTION;
+    }
+
+    public function seoKeywords(): string
+    {
+        return filled($this->meta_keywords) ? trim($this->meta_keywords) : self::DEFAULT_SEO_KEYWORDS;
+    }
+
+    /** Share image as an absolute URL, or null to use the site default. */
+    public function getOgImageUrlAttribute(): ?string
+    {
+        return $this->og_image ? url(\Illuminate\Support\Facades\Storage::url($this->og_image)) : null;
+    }
+
+    /**
+     * Schema.org headline: the H1 plus the subtitle. Deliberately longer and
+     * more keyword-bearing than the visible H1 (see CLAUDE.md, GEO section).
+     */
+    public function schemaHeadline(): string
+    {
+        $header   = PageHeader::for(self::HEADER_KEY);
+        $subtitle = trim((string) $header->subtitle);
+        $title    = $this->headerTitle();
+
+        return mb_substr($subtitle !== '' ? $title . ': ' . $subtitle : $title, 0, 110);
+    }
+
     /** The page row. Never null: an unsaved, unpublished instance if the row is missing. */
     public static function current(): self
     {

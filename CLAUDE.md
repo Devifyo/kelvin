@@ -109,6 +109,27 @@ Do **not** reintroduce per-page hardcoded `<section class="page-header">` markup
 not add a second editing surface for the same copy (About's header used to live in two
 places — that was consolidated deliberately).
 
+## Agile Hardware Development page
+
+`/agile-hardware-development` (route `agile-hardware`) is a single long-form page edited in
+**Admin → Agile Hardware Page** (header, text, SEO tabs). Content lives in one row of
+`AgileHardwarePageContent`; the H1 / subtitle are the `agile-hardware` entry of `PageHeader`
+(hidden from the shared Page Headers screen so there is one editing surface).
+
+- **Unpublished = invisible.** While `is_published` is false the URL 404s for visitors (admins get
+  a `noindex` preview) and the page is left out of the menu, footer, `sitemap.xml` and `llms.txt`.
+  Never link to it without `AgileHardwarePageContent::isPublished()`.
+- Body headings start at H2 (`HeadingNormalizer`); the editor cannot produce an H1.
+- SEO: `seoTitle()` / `seoDescription()` fall back to defaults; `Article` + `BreadcrumbList`
+  JSON-LD mirror the blog pages. `SeoGenerator` adds the page itself — do not add it to
+  `DEFAULT_STATIC_PAGES`.
+- The approved text ships in `database/content/agile-hardware-development.html` and a migration
+  fills an empty page from it; "[Hyperlink …]" notes become links (`HyperlinkNoteLinker`).
+- The home page section that introduces it is `landing-pages/partials/agile-hardware-intro`
+  (Admin → Welcome Page → Agile Hardware).
+
+Design notes: [tasks/2026-12-22-agile-hardware-development-page.md](tasks/2026-12-22-agile-hardware-development-page.md).
+
 ## Resource Library (papers, case studies, presentations, books)
 
 Public index: `/agile-hardware-papers-and-presentations` (route `papers`, opens on the **Featured**

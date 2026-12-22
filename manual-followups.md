@@ -77,3 +77,8 @@ After the schema changes propagate, run https://pagespeed.web.dev/ on `/`, `/agi
 
 ### 12. Image alt-text sweep
 Decorative `<img>` should have `alt=""`; meaningful images need descriptive alts that include a target keyword once. The existing template uses generic alts (e.g. `Dr. Kevin Thompson`); admin-uploaded blog featured images often have no alt at all (depends on the upload UI).
+
+### 13. Agile Hardware Development page — after it is published on production
+- Run Google's Rich Results Test (https://search.google.com/test/rich-results) on `/agile-hardware-development` and confirm the `Article` and `BreadcrumbList` items are detected without errors. It needs a URL Google can fetch, so it cannot be run before launch.
+- In Search Console, use URL Inspection → Request indexing for the new page, and resubmit `sitemap.xml`.
+- Optional: upload a share image (1200 × 630) in Admin → Agile Hardware Page → SEO; until then the site's standard picture is used when the link is shared.

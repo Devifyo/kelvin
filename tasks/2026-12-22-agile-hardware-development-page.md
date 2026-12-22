@@ -192,13 +192,27 @@ Notes:
 
 ## Phase 7 — SEO (R9, R10) — 1 day
 
-- [ ] Add an **SEO** tab in Admin: SEO title, meta description (with a Google preview), share image.
-- [ ] Page title and meta description in the page head.
-- [ ] Canonical URL.
-- [ ] Structured data like the Blog pages: author and publisher as Kevin, breadcrumbs, last updated date.
-- [ ] Add the page to the XML sitemap.
-- [ ] Add the page to llms.txt for AI search engines.
-- [ ] Update the project SEO notes (`seo.md`, `CLAUDE.md`).
+- [x] Add an **SEO** tab in Admin: SEO title, meta description (with a Google preview), share image.
+- [x] Page title and meta description in the page head.
+- [x] Canonical URL.
+- [x] Structured data like the Blog pages: author and publisher as Kevin, breadcrumbs, last updated date.
+- [x] Add the page to the XML sitemap.
+- [x] Add the page to llms.txt for AI search engines.
+- [x] Update the project SEO notes (`seo.md`, `CLAUDE.md`).
+
+
+**Done 2026-12-22.** Notes:
+- Admin → Agile Hardware Page → **SEO** tab: SEO title and meta description with counters and a
+  live Google preview, share image upload (JPG/PNG/WebP ≤ 4 MB, resized to 1200 px wide). All
+  optional; empty = "Agile Hardware Development | Kevin Thompson, Ph.D." and a built-in description.
+- `Article` + `BreadcrumbList` JSON-LD and `article:*` metas mirror the blog pages; `og:type`
+  is `article`. Canonical comes from the layout.
+- `sitemap.xml` and `llms.txt` list the page only while it is published; publishing, unpublishing
+  or saving regenerates both.
+- Not done here: Google's online Rich Results Test needs a public URL Google can fetch — run it on
+  production after launch (in `manual-followups.md`). Locally the JSON-LD is checked by tests.
+- Seen, not changed: `llms.txt` shows `&amp;nbsp;` inside one Resource Library description (old
+  entity handling in `seo/llms.blade.php`).
 
 **Done when:** the page passes the Google rich results test and appears in the sitemap.
 
@@ -292,7 +306,8 @@ contents page of that PDF.
 | 11 | "[Hyperlink …]" notes in a Word file become links by themselves | Happens on Import from Word and on Save of the Agile Hardware page | Phase 5 |
 | 12 | Home page section "Agile Hardware Development: An Adapted Approach" | Public home page, just above the client logos | Phase 6 |
 | 13 | Edit that home section or switch it off | Admin → **Welcome Page** → **Agile Hardware** tab | Phase 6 |
+| 14 | How the page looks in Google: title and description, with a preview | Admin → Agile Hardware Page → **SEO** tab | Phase 7 |
+| 15 | Picture shown when the page link is shared (LinkedIn, Facebook, messages) | Admin → Agile Hardware Page → SEO tab → **Share image** | Phase 7 |
 
 Features 7–10 also work in Admin → Resource Library (Full Text tab) and Admin → Blog Posts.
-To add for Phase 7: the SEO tab (title, description, share image).
 

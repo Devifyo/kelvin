@@ -85,6 +85,9 @@ class AppServiceProvider extends ServiceProvider
         Paper::saved($sitemapAndLlms);
         Paper::deleted($sitemapAndLlms);
 
+        // Agile Hardware Development page: publish / unpublish / edits → sitemap + llms
+        \App\Models\AgileHardwarePageContent::saved($sitemapAndLlms);
+
         // SEO settings affect all three files
         AppSetting::saved(function (AppSetting $setting) {
             if (str_starts_with($setting->key, 'seo_') || $setting->key === 'app_name') {

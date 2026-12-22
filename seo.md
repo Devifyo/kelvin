@@ -106,6 +106,7 @@ Some pages pull title/description from the database so admins can edit without t
 | `Post` | `meta_title`, `meta_description`, `meta_keywords`, `featured_image`, `excerpt`, `content`, `published_at` | [blog-show.blade.php](resources/views/landing-pages/blog-show.blade.php) (Article schema reads `published_at`, `updated_at`, `author->name`, `category->name`). |
 | `Service` | `meta_title`, `meta_description`, `meta_keywords`, `short_description`, `featured_image`, `length`, `audience` | [training-show.blade.php](resources/views/landing-pages/training-show.blade.php) (Course schema reads `length`, `audience`, etc.). |
 | `Paper` (Resource Library) | `slug`, `meta_title`, `meta_description`, `meta_keywords`, `description` (card), `long_description` (page body, falls back to `description`), `html_content` (optional full text of a document, published at `/{slug}/read`), `featured_image`, `resource_type`, `external_url`, `is_featured` | [paper-show.blade.php](resources/views/landing-pages/paper-show.blade.php). `seoTitle()` builds "Title — Category \| Kevin Thompson, Ph.D." when no meta title is set. Edited in Admin → Resource Library. The full-text version renders through [paper-read.blade.php](resources/views/landing-pages/paper-read.blade.php) with `readSeoTitle()` ("… — Full Text") and `readSeoDescription()` (opening of the text) so it never duplicates the summary page's title/description. |
+| `AgileHardwarePageContent` (single row) | `meta_title`, `meta_description`, `meta_keywords`, `og_image`, `body`, `is_published` | [agile-hardware.blade.php](resources/views/landing-pages/agile-hardware.blade.php), route `agile-hardware` (`/agile-hardware-development`). Edited in Admin → Agile Hardware Page → **SEO** tab (title, description with a Google preview, share image). `seoTitle()` falls back to the page's H1 + " \| Kevin Thompson, Ph.D.", `seoDescription()` to `DEFAULT_SEO_DESCRIPTION`. The H1 / subtitle live in `PageHeader` `agile-hardware`. While `is_published` is false the URL 404s for visitors (admins get a `noindex` draft preview) and the page is absent from the menu, `sitemap.xml` and `llms.txt`. |
 | `WelcomePageContent` | `seo_title`, `seo_description`, `seo_keywords` | [welcome.blade.php](resources/views/landing-pages/welcome.blade.php). |
 | `AboutPageContent` | `seo_title`, `seo_description`, `seo_keywords`, `profile_image` | [about.blade.php](resources/views/landing-pages/about.blade.php). |
 
@@ -193,6 +194,7 @@ The layout has a `@stack('schema')` directive in `<head>` available for future p
 | `/agile-hardware-papers-and-presentations` | `CollectionPage` with an `ItemList` `mainEntity` naming **every** active resource URL (the page itself renders only the Featured tab by default) |
 | `/agile-hardware-papers-and-presentations/{slug}` | `DigitalDocument` (+ `encoding` MediaObject → the PDF) for documents, `Book` (+ `offers.url` → Amazon) for books, `WebPage` for links; plus `BreadcrumbList` in `<head>`. When a full-text HTML version exists the block also carries `workExample` → the `/read` URL |
 | `/agile-hardware-papers-and-presentations/{slug}/read` | `ScholarlyArticle` (same shape as the blog `Article`: datePublished/dateModified/wordCount/articleSection/image, author/publisher via `@id`) + `associatedMedia` MediaObject → the PDF; `BreadcrumbList` and `article:*` metas in `<head>`. Exists only for document resources with `html_content`; 404 otherwise |
+| `/agile-hardware-development` | `Article` (same shape as the blog `Article`: datePublished/dateModified/wordCount/articleSection/image, author/publisher via `@id`; `headline` = H1 + subtitle, deliberately longer than the visible H1) + `BreadcrumbList` and `article:*` metas in `<head>`; `og:type` = `article` |
 | `/podcasts-webinars` | `CollectionPage` |
 | `/contact-us` | `ContactPage` |
 
@@ -237,6 +239,8 @@ done
 Post saved/deleted     → SeoGenerator::generateSitemap() + generateLlms()
 Service saved/deleted  → SeoGenerator::generateSitemap() + generateLlms()
 Paper saved/deleted    → SeoGenerator::generateSitemap() + generateLlms()
+AgileHardwarePageContent saved (edit, publish, unpublish)
+                       → SeoGenerator::generateSitemap() + generateLlms()
 AppSetting saved
   if key starts with "seo_" or == "app_name"
                        → SeoGenerator::generateAll()  (all three files)
@@ -270,8 +274,8 @@ When to run manually:
 | File | Source | Frequency |
 |---|---|---|
 | `robots.txt` | `User-agent: *`, `Disallow: /admin /login /livewire /_ignition` (hardcoded), plus optional `seo_robots_disallow_extra`, plus the `Sitemap:` directive pointing at the absolute non-www URL. | Regenerated on AppSetting change. |
-| `sitemap.xml` | Static pages from `seo_sitemap_static_pages` AppSetting (or default list), plus published `Post` URLs (with their `featured_image` as `<image:image>`), plus active training `Service` URLs (with their `featured_image`), plus the headshot for `/` and `/about-kevin-thompson`. Uses the `xmlns:image` namespace. | Regenerated on Post/Service save and AppSetting save. |
-| `llms.txt` | The Blade view at [resources/views/seo/llms.blade.php](resources/views/seo/llms.blade.php) renders site description + a structured list of recent posts, training classes, and every active Resource Library entry (each linked to its own page). | Regenerated on Post/Service/Paper save and AppSetting save. |
+| `sitemap.xml` | Static pages from `seo_sitemap_static_pages` AppSetting (or default list), plus published `Post` URLs (with their `featured_image` as `<image:image>`), plus active training `Service` URLs (with their `featured_image`), plus the headshot for `/` and `/about-kevin-thompson`, plus `/agile-hardware-development` **only while that page is published** (real `lastmod` from the row, priority 0.8, its share image as `<image:image>`; the generator adds it itself, so it does not need to be in the static list and is never listed twice). Uses the `xmlns:image` namespace. | Regenerated on Post/Service save and AppSetting save. |
+| `llms.txt` | The Blade view at [resources/views/seo/llms.blade.php](resources/views/seo/llms.blade.php) renders site description + a structured list of recent posts, training classes, and every active Resource Library entry (each linked to its own page). The Agile Hardware Development page is listed under Pages, after About, while it is published. | Regenerated on Post/Service/Paper save and AppSetting save. |
 
 ### Routes that serve the files
 
