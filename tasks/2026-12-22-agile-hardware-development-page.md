@@ -263,3 +263,32 @@ Notes:
 
 - ~~Approval to rebuild the staging app container (Phase 1).~~ Done 2026-12-22.
 - Production content: Kevin imports the document in production Admin, or the staging copy ships as is.
+
+---
+
+## Client guide (PDF for Kevin, made after the last phase)
+
+Sunil asked on 2026-12-22 for a PDF that shows Kevin where every new feature is, **with
+screenshots and a mark on each one** (box / arrow / number on the exact button, tab or field).
+Plain language, no technical terms. Keep this list current as phases finish — it is the
+contents page of that PDF.
+
+| # | Feature | Where Kevin finds it | Added in |
+|---|---|---|---|
+| 1 | The new page | Public site → menu **Agile Hardware Development** (before Client List), also in the footer | Phase 2 |
+| 2 | "On this page" list of sections | New page, left side (top of the page on phones) | Phase 2 |
+| 3 | Edit the page header (small label, title, subtitle) | Admin → **Agile Hardware Page** → **Page Header** tab | Phase 3 |
+| 4 | Edit the page text; add, remove or change sections | Admin → Agile Hardware Page → **Page Text** tab (Heading 2 = section, Heading 3 = subsection) | Phase 3 |
+| 5 | Bring in a Word document | Page Text tab → **Import from Word** button | Phase 3 |
+| 6 | Publish / unpublish, and preview before publishing | Admin → Agile Hardware Page → **Publish / Unpublish** and **View Live Page** buttons at the top | Phase 3 |
+| 7 | Add a picture or diagram (PNG, JPG, SVG) | Any editor → picture button in the toolbar, or paste / drag in | Phase 4 |
+| 8 | Position a picture, set its size, add a caption and alt text | Click the picture → small toolbar: Left, Centred, Right, Full width, Caption, Edit | Phase 4 |
+| 9 | Link to a page of the site | Any editor → select words → link button → **Link list** | Phase 5 |
+| 10 | Make a link a button (e.g. Schedule a Consultation) | Link dialog → **Class** → Button | Phase 5 |
+| 11 | "[Hyperlink …]" notes in a Word file become links by themselves | Happens on Import from Word and on Save of the Agile Hardware page | Phase 5 |
+| 12 | Home page section "Agile Hardware Development: An Adapted Approach" | Public home page, just above the client logos | Phase 6 |
+| 13 | Edit that home section or switch it off | Admin → **Welcome Page** → **Agile Hardware** tab | Phase 6 |
+
+Features 7–10 also work in Admin → Resource Library (Full Text tab) and Admin → Blog Posts.
+To add for Phase 7: the SEO tab (title, description, share image).
+
