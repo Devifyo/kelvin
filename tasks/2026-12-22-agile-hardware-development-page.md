@@ -70,16 +70,29 @@ Notes for later phases:
 
 ## Phase 3 — Admin editing with Word (R4, R8) — 2.5 days
 
-- [ ] Add "Agile Hardware Development" to the Admin menu.
-- [ ] Build the Admin screen with a **Content** tab: title (required), subtitle, full-text editor.
-- [ ] Add the **Import from Word** button to the editor (same as Resource Library and Blog).
-- [ ] Keep headings, lists, tables, bold/italic and links when importing or pasting from Word.
-- [ ] Clean Word clutter automatically on save.
-- [ ] Limit the heading menu to H2, H3 and H4, so the title stays the only H1.
-- [ ] Add a **Published** switch and a "View live page" link.
-- [ ] Warn before leaving with unsaved changes (SweetAlert, no browser pop-ups).
+- [x] Add "Agile Hardware Page" to the Admin menu (Main Page Settings, after About Page).
+      Route `admin.agile-hardware-page`, component `App\Livewire\Admin\AgileHardwarePage`.
+- [x] Build the Admin screen: **Page Header** tab (label, title (required — the H1), italic part,
+      subtitle, live preview, restore original wording) and **Page Text** tab (full-text editor).
+- [x] Add the **Import from Word** button to the editor (same as Resource Library and Blog).
+- [x] Keep headings, lists, tables, bold/italic and links when importing or pasting from Word.
+- [x] Clean Word clutter automatically on save (`WordHtmlCleaner`).
+- [x] Put headings in order (`App\Support\HeadingNormalizer`), on import and on save: opening
+      headings that repeat the page title/subtitle are dropped, and levels shift so the highest is
+      H2 (Kevin's Word Heading 2 sections → H2, Heading 3 → H3).
+- [x] Limit the heading menu to H2, H3 and H4, so the title stays the only H1.
+- [x] **Publish / Unpublish** button (immediate, SweetAlert confirm; cannot publish without text)
+      and "View live page" / "Preview draft" link.
+- [x] Warn before leaving with unsaved changes (SweetAlert for links; the browser's own prompt on
+      reload/close, which no page can replace).
+- [x] Tests: `tests/Feature/AgileHardwareAdminTest.php` (13), `tests/Unit/HeadingNormalizerTest.php`
+      (10). Full suite 191/191. Browser run: login → edit → leave warning → required title →
+      import → save → public page → unpublish (404, menu hidden) → publish.
 
-**Done when:** Kevin can import his Word file, edit it, save it and see it live.
+**Blocker found:** staging's TinyMCE Cloud key is approved only for `kevin.devifyo.cloud`, so every
+editor in staging Admin is **read-only** (you cannot type; Import from Word still fills it). The
+same key is also read-only on `kevinthompsonphd.com`. Fix: add `kevin.devifyo.com` (and check
+`kevinthompsonphd.com`) under Approved Domains at tiny.cloud, or check which key production uses.
 
 ## Phase 4 — Images and diagrams (R5, R6) — 2 days
 
@@ -180,6 +193,9 @@ Notes for later phases:
 | | **Total** | **14** |
 
 ## Open items
+
+- TinyMCE Cloud: approve `kevin.devifyo.com` for the API key (staging editors are read-only until then);
+  confirm production's key works on `kevinthompsonphd.com`.
 
 - ~~Approval to rebuild the staging app container (Phase 1).~~ Done 2026-12-22.
 - Production content: Kevin imports the document in production Admin, or the staging copy ships as is.

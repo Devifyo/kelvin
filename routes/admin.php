@@ -17,6 +17,7 @@ use App\Livewire\Admin\ServicesPageSettings;
 use App\Livewire\Admin\ContactPageSettings;
 use App\Livewire\Admin\ThankYouPageSettings;
 use App\Livewire\Admin\AboutPageSettings;
+use App\Livewire\Admin\AgileHardwarePage;
 use App\Livewire\Admin\PrivacyPageSettings;
 use App\Livewire\Admin\TermsPageSettings;
 use App\Livewire\Admin\PageHeaders;
@@ -41,6 +42,7 @@ Route::get('/services-page', ServicesPageSettings::class)->name('services-page')
 Route::get('/contact-page', ContactPageSettings::class)->name('contact-page');
 Route::get('/thank-you-page', ThankYouPageSettings::class)->name('thank-you-page');
 Route::get('/about-page', AboutPageSettings::class)->name('about-page');
+Route::get('/agile-hardware-page', AgileHardwarePage::class)->name('agile-hardware-page');
 Route::get('/privacy-page', PrivacyPageSettings::class)->name('privacy-page');
 Route::get('/terms-page', TermsPageSettings::class)->name('terms-page');
 Route::get('/page-headers', PageHeaders::class)->name('page-headers');

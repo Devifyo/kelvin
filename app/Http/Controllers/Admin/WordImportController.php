@@ -62,6 +62,13 @@ class WordImportController extends Controller
             return response()->json(['message' => 'This document could not be converted. Please try saving it again in Word, or send it to support.'], 500);
         }
 
+        // Optional, per editor: drop opening headings that repeat the page
+        // header and make the highest heading an H2 (Agile Hardware page).
+        if ($request->boolean('normalize_headings')) {
+            $repeats = array_filter((array) $request->input('repeats', []), 'is_string');
+            $result['html'] = \App\Support\HeadingNormalizer::normalize($result['html'], $repeats);
+        }
+
         if (trim(strip_tags($result['html'], '<img>')) === '') {
             return response()->json(['message' => 'No text was found in this document.'], 422);
         }

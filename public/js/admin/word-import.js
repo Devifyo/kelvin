@@ -35,7 +35,7 @@
     }
 
     /** POST with upload progress (fetch cannot report it). */
-    function upload(url, csrf, file, onProgress) {
+    function upload(url, csrf, file, onProgress, extra) {
         return new Promise((resolve, reject) => {
             const xhr = new XMLHttpRequest();
             xhr.open('POST', url);
@@ -62,6 +62,11 @@
 
             const form = new FormData();
             form.append('file', file, file.name);
+            // Per-editor options from data-import-extra (JSON object; arrays become name[]).
+            Object.entries(extra || {}).forEach(([key, value]) => {
+                if (Array.isArray(value)) value.forEach((v) => form.append(key + '[]', v));
+                else if (value !== null && value !== undefined) form.append(key, value);
+            });
             xhr.send(form);
         });
     }
@@ -115,11 +120,16 @@
         };
 
         try {
+            let extra = {};
+            try { extra = JSON.parse(button.dataset.importExtra || '{}'); } catch (e) { extra = {}; }
+            // Options can also be computed at click time (e.g. the current page title).
+            if (typeof button._wordImportExtra === 'function') extra = Object.assign(extra, button._wordImportExtra());
+
             const result = await upload(button.dataset.importUrl, button.dataset.csrf, file, (fraction) => {
                 status(fraction < 1
                     ? 'Uploading the document… ' + Math.round(fraction * 100) + '%'
                     : 'Converting the text and pictures…');
-            });
+            }, extra);
 
             editor.undoManager.transact(() => editor.setContent(result.html));
             // The editor's own listener syncs the content to Livewire.
