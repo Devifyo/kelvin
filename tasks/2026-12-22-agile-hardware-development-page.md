@@ -144,12 +144,16 @@ Notes:
   text" entries, Blog posts, Training classes) served by `Admin\LinkListController`
   (`admin.link-list`), and **Class → Button** (`a.content-button`, styled in `blog-view.css`).
   Addresses are site-root paths, so text written on staging works unchanged on production.
-- The 7 links live in the **staging database** only (page text is content, not code). A fresh Word
-  import of Kevin's file brings the `[Hyperlink …]` notes back as plain text — see Phase 8/9 for
-  how the text reaches production.
+- **Notes link themselves.** `App\Support\HyperlinkNoteLinker` turns "Link text [Hyperlink …]"
+  paragraphs into links on Word import and on save of this page (publication notes are matched to
+  the Resource Library by title: full-text page if it has one, else the summary page; a note that
+  cannot be matched is left as it is). So importing Kevin's Word file on production gives the same
+  7 links with no hand work — **provided the 3 publications exist and are active there first**.
 - Kevin's notes say the 3 publications link to "its Resource Library page"; they point at the
   full-text (`/read`) pages as planned here. Switching to the summary pages is a pick from the
   same list — confirm with Kevin in Phase 8.
+- In a narrow browser window the Link list sub-menu is kept readable and on screen
+  (`layouts/admin.blade.php` + `editor-images.js`).
 - Fixed in passing: a blog post with no excerpt and no meta description left a Blade section open
   (`blog-show.blade.php`); it now falls back to the layout's default description cleanly.
 

@@ -47,6 +47,11 @@
             overflow-x: hidden;
         }
         
+        /* Link dialog → Link list: in a narrow window the sub-menu was squeezed into a thin
+           column with every title wrapped. Keep it readable; it may overlap the dialog. */
+        .tox .tox-menu.tox-collection.tox-collection--list { min-width: min(340px, calc(100vw - 24px)); }
+        .tox .tox-menu.tox-collection.tox-collection--list .tox-collection__item-label { white-space: normal; word-break: normal; }
+
         .tox-statusbar__branding {
             display: none !important;
         }

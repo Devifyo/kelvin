@@ -69,6 +69,11 @@ class WordImportController extends Controller
             $result['html'] = \App\Support\HeadingNormalizer::normalize($result['html'], $repeats);
         }
 
+        // "Link text [Hyperlink to …]" notes in the document become real links.
+        if ($request->boolean('link_notes')) {
+            $result['html'] = \App\Support\HyperlinkNoteLinker::apply($result['html']);
+        }
+
         if (trim(strip_tags($result['html'], '<img>')) === '') {
             return response()->json(['message' => 'No text was found in this document.'], 422);
         }

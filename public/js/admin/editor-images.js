@@ -235,5 +235,39 @@
         });
     }
 
+    /**
+     * In a narrow window the link list's sub-menu has no room beside the dialog;
+     * with a readable minimum width (layouts/admin.blade.php) the editor would
+     * place it partly off-screen. Nudge any editor menu back inside the window.
+     */
+    function keepMenusOnScreen() {
+        // The editor positions a menu in several steps, so the shift is a transform
+        // on top of its own left/top and is re-worked whenever that position changes.
+        const nudge = (menu) => requestAnimationFrame(() => {
+            if (!menu.isConnected) return;
+            const applied = parseFloat(menu.dataset.keShift || '0');
+            const r = menu.getBoundingClientRect();
+            const left = r.left - applied, right = r.right - applied;
+            const shift = Math.round(left < 8 ? 8 - left : Math.min(0, window.innerWidth - 8 - right));
+            if (shift === applied) return;
+            menu.dataset.keShift = shift;
+            menu.style.transform = shift ? 'translateX(' + shift + 'px)' : '';
+        });
+        new MutationObserver((changes) => {
+            changes.forEach((c) => {
+                if (c.type === 'attributes') {
+                    if (c.target.matches('.tox-menu')) nudge(c.target);
+                    return;
+                }
+                c.addedNodes.forEach((n) => {
+                    if (n.nodeType !== 1) return;
+                    if (n.matches('.tox-menu')) nudge(n);
+                    n.querySelectorAll('.tox-menu').forEach(nudge);
+                });
+            });
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    }
+    if (document.body) keepMenusOnScreen(); else document.addEventListener('DOMContentLoaded', keepMenusOnScreen);
+
     window.KevinEditor = { images, links, setup };
 })();

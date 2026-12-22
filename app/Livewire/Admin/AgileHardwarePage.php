@@ -144,6 +144,7 @@ class AgileHardwarePage extends Component
     {
         $html = WordHtmlCleaner::clean($html);
         $html = HeadingNormalizer::normalize($html, [$this->pageTitle(), (string) $this->hero_subtitle]);
+        $html = \App\Support\HyperlinkNoteLinker::apply($html);
 
         return $this->hasText($html) ? $html : null;
     }

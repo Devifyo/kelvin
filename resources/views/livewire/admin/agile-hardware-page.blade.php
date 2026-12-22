@@ -334,7 +334,7 @@
                 </p>
 
                 <div class="ahp-field ahp-editor-wrap" data-word-import-scope>
-                    @include('livewire.admin.partials.word-import-button', ['importExtra' => ['normalize_headings' => 1]])
+                    @include('livewire.admin.partials.word-import-button', ['importExtra' => ['normalize_headings' => 1, 'link_notes' => 1]])
                     <div wire:ignore>
                         <textarea x-effect="if (tab === 'text') startEditor($el)"></textarea>
                     </div>
