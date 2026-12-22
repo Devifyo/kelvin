@@ -37,7 +37,7 @@ class WelcomePageContentSeeder extends Seeder
             'principal_kicker' => 'Our Principal',
             'principal_h2_name' => 'Dr. Kevin',
             'principal_h2_em' => 'Thompson',
-            'principal_p1' => 'Our Principal, Dr. Kevin Thompson, Ph.D. (Physics) is one of the most experienced Agile consultants in the field, having successfully completed more than 100 client engagements.',
+            'principal_p1' => 'Our Principal, Dr. Kevin Thompson, Ph.D. (Physics) is one of the most experienced Agile consultants in the field, having successfully completed more than 200 client engagements.',
             'principal_p2' => 'Dr. Thompson has helped numerous clients improve their ability to deliver both software and hardware products. He successfully pioneered Agile hardware development and remains a thought leader in the field. He has helped clients develop a variety of hardware products, from laboratory equipment to telecommunications products to jet engines.',
             'principal_p3' => 'He has written extensively on Agile topics, including in his book, <em>Solutions for Agile Governance in the Enterprise (Sage): Agile Project, Program, and Portfolio Management for Development of Hardware and Software Products.</em>',
             

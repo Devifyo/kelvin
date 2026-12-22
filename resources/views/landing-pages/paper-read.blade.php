@@ -181,7 +181,7 @@
                     <img src="{{ asset('img/frontend/Dr.%20Kevin%20Thompson.webp') }}" alt="Dr. Kevin Thompson, Ph.D. — Agile hardware consultant" width="80" height="80" loading="lazy" decoding="async">
                     <div class="author-bio-text">
                         <h4>Dr. Kevin Thompson, Ph.D.</h4>
-                        <p>Principal Consultant specializing in Agile hardware development. Dr. Thompson has successfully guided over 100 enterprise transformations, bridging the gap between hardware engineering and Agile software methodologies. <a href="{{ route('about') }}">About Dr. Thompson &rarr;</a></p>
+                        <p>Principal Consultant specializing in Agile hardware development. Dr. Thompson has successfully guided over 200 enterprise transformations, bridging the gap between hardware engineering and Agile software methodologies. <a href="{{ route('about') }}">About Dr. Thompson &rarr;</a></p>
                     </div>
                 </div>
 
