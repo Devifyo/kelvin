@@ -259,15 +259,15 @@ Notes:
 
 - [ ] Send Kevin the staging link and a short how-to (Word import, diagrams, captions, links).
 - [ ] Make one round of changes from his feedback.
-- [ ] Merge `pre-main` into `main`.
+- [x] Merge `pre-main` into `main`.
 - [ ] On production (`srv1635870`, `/var/www/kelvin`, native PHP, no Docker):
-  - [ ] **PHP zip extension:** `php -m | grep -i zip`. If missing: `apt install php8.3-zip`
+  - [x] **PHP zip extension:** `php -m | grep -i zip`. If missing: `apt install php8.3-zip`
         (match `php -v`), then restart php-fpm. Import from Word does not work without it.
-  - [ ] `git pull` on `main`; **`composer install --no-dev -o`** (required: Phase 4 added
+  - [x] `git pull` on `main`; **`composer install --no-dev -o`** (required: Phase 4 added
         `enshrined/svg-sanitize`).
-  - [ ] `php artisan migrate --force`
-  - [ ] `php artisan seo:generate`
-  - [ ] `php artisan optimize:clear`
+  - [x] `php artisan migrate --force`
+  - [x] `php artisan seo:generate`
+  - [x] `php artisan optimize:clear`
   - [ ] TinyMCE account: `kevinthompsonphd.com` is in Approved Domains.
   - [ ] Admin login and Import from Word work on production.
   - [ ] Upload an SVG and a PNG in Admin → Agile Hardware Page; try the Caption button on and off.
@@ -278,6 +278,11 @@ Notes:
       now writes `/storage/...`; existing posts were not changed).
 - [ ] Check the live page, the menu, the home intro and the sitemap on kevinthompsonphd.com.
 - [ ] Ask Kevin to re-submit the sitemap in Google Search Console.
+
+**Deployed 2026-12-23** (commit 0abd11c) at Sunil's request, before Kevin's review: code, composer,
+migrations and SEO files are done on production and all checks passed (new page 404 while
+unpublished, 14,431 chars, 7 links). Still open: TinyMCE domain check, publishing the page in the
+admin, the upload / caption test, and Kevin's review.
 
 **Done when:** everything is live on kevinthompsonphd.com.
 
