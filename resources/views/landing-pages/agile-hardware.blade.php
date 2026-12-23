@@ -107,7 +107,7 @@
                     <img src="{{ asset('img/frontend/Dr.%20Kevin%20Thompson.webp') }}" alt="Dr. Kevin Thompson, Ph.D. — Agile hardware consultant" width="80" height="80" loading="lazy" decoding="async">
                     <div class="author-bio-text">
                         <p class="ahd-bio-name">Dr. Kevin Thompson, Ph.D.</p>
-                        <p>Agile consultant and trainer specializing in Agile hardware development, with consulting and training engagements in more than 100 engineering organizations worldwide. <a href="{{ route('about') }}">About Dr. Thompson &rarr;</a></p>
+                        <p>Agile consultant and trainer specializing in Agile hardware development, with consulting and training engagements in more than 200 engineering organizations worldwide. <a href="{{ route('about') }}">About Dr. Thompson &rarr;</a></p>
                     </div>
                 </div>
 
