@@ -131,7 +131,7 @@ class AppSettings extends Component
         $this->seoSameasUrls = AppSetting::get('seo_sameas_urls', '');
 
         // Schema.org
-        $this->seoSchemaJobTitle = AppSetting::get('seo_schema_job_title') ?: 'Agile Consultant & Trainer, Ph.D.';
+        $this->seoSchemaJobTitle = AppSetting::get('seo_schema_job_title') ?: 'Agile Hardware Development Consultant & Trainer';
         $this->seoSchemaOrgName = AppSetting::get('seo_schema_org_name') ?: 'Kevin Thompson Ph.D. Consulting';
 
         // Analytics

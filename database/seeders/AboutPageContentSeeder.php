@@ -48,8 +48,8 @@ class AboutPageContentSeeder extends Seeder
             'section_2_p2' => 'Over the years, Dr. Thompson developed several key classes. These included a “practical Scrum” class (one each for software and hardware development), Kanban, Agile Program Management, Agile Portfolio Management, Advanced Product Owner, and a PMI Agile Certified Practitioner exam prep class. In addition to developing classes, Dr. Thompson also wrote a number of case studies, white papers, and blog posts for the company’s website, and delivered training and consulting engagements to numerous clients.',
             'section_2_p3' => 'In 2019, Dr. Thompson resigned his position at Cprime to pursue a career as an independent consultant.',
             
-            'seo_title' => 'About Dr. Kevin Thompson | Principal Consultant',
-            'seo_description' => 'Learn about Dr. Kevin Thompson\'s background, from Physics at Princeton to pioneering Agile hardware scaling at Cprime.',
+            'seo_title' => 'Dr. Kevin Thompson, Ph.D. — Agile Hardware Development Consultant',
+            'seo_description' => 'About Dr. Kevin Thompson, Ph.D., independent Agile hardware development consultant, trainer and author — from Physics at Princeton to scaling Agile for hardware teams.',
             'seo_keywords' => 'Kevin Thompson, About Kevin Thompson, Principal Consultant, Cprime, Agile Hardware',
         ]);
     }

@@ -31,12 +31,14 @@
         }
         $_twitterHandle  = ltrim(AppSetting::get('seo_twitter_handle', ''), '@');
         $_linkedinUrl    = AppSetting::get('seo_linkedin_url', '');
-        $_googleVerify   = AppSetting::get('seo_google_verify', '');
+        // Search Console hands out "google-site-verification=TOKEN"; the meta
+        // tag wants the bare token, so accept either form from the admin.
+        $_googleVerify   = trim(preg_replace('/^\s*google-site-verification\s*=\s*/i', '', (string) AppSetting::get('seo_google_verify', '')));
         $_bingVerify     = AppSetting::get('seo_bing_verify', '');
         $_ga4Id          = AppSetting::get('seo_ga4_id', '');
         $_gtmId          = AppSetting::get('seo_gtm_id', '');
         $_adsId          = AppSetting::get('seo_google_ads_id', '');
-        $_schemaJobTitle = AppSetting::get('seo_schema_job_title') ?: 'Agile Consultant & Trainer, Ph.D.';
+        $_schemaJobTitle = AppSetting::get('seo_schema_job_title') ?: 'Agile Hardware Development Consultant & Trainer';
         $_schemaOrgName  = AppSetting::get('seo_schema_org_name')  ?: 'Kevin Thompson Ph.D. Consulting';
         // sameAs is how search and AI engines resolve WHICH "Kevin Thompson"
         // this is. Beyond LinkedIn/X, `seo_sameas_urls` takes one profile URL
@@ -140,8 +142,12 @@
             '@type'            => 'Person',
             '@id'              => $_base . '/#person',
             'name'             => 'Kevin Thompson',
+            // The forms people actually type into search ("dr kevin thompson",
+            // "kevin thompson phd") — schema only, nothing visible changes.
+            'alternateName'    => ['Dr. Kevin Thompson', 'Kevin Thompson, Ph.D.', 'Kevin Thompson PhD', 'Dr. Kevin Thompson, Ph.D.'],
             'givenName'        => 'Kevin',
             'familyName'       => 'Thompson',
+            'honorificPrefix'  => 'Dr.',
             'honorificSuffix'  => 'Ph.D.',
             'jobTitle'         => $_schemaJobTitle,
             'description'      => 'Agile hardware development consultant, trainer, and author. Helps R&D and hardware teams adopt Scrum and scale Agile.',
@@ -197,6 +203,7 @@
             '@id'             => $_base . '/#website',
             'url'             => $_base,
             'name'            => $_appName,
+            'alternateName'   => ['Dr. Kevin Thompson, Ph.D.', 'Kevin Thompson Ph.D. — Agile Hardware Development Consulting'],
             'inLanguage'      => 'en-US',
             'publisher'       => ['@id' => $_base . '/#organization'],
             'potentialAction' => [
