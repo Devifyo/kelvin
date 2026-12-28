@@ -17,6 +17,7 @@ Route::controller(PageController::class)->group(function () {
     // Home
     Route::get('/', 'home')->name('home');
     Route::get('/home1', 'home1')->name('home1');
+    Route::get('/home2', 'home2')->name('home2');
     
     // About
     Route::get('/about-kevin-thompson', 'about')->name('about');

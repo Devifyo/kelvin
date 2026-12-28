@@ -78,6 +78,9 @@
             <h2 id="faq-title" class="faq-title">{{ $faqTitle }} <em>{{ $faqTitleEm }}</em></h2>
         </div>
 
+        @if($groupQuestions ?? false)
+            <div class="faq-list">
+        @endif
         @foreach($faqs as $faq)
             <details class="faq-item">
                 <summary>
@@ -87,6 +90,9 @@
                 <div class="faq-answer">{!! nl2br(e($faq['a'])) !!}</div>
             </details>
         @endforeach
+        @if($groupQuestions ?? false)
+            </div>
+        @endif
 
         <div class="faq-cta">
             <p>Still have a question?</p>
